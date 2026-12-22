@@ -2453,8 +2453,9 @@
       const prev = partner && partner.id === other.id ? partner : null;
       partner = {
         id: other.id,
-        lat: prev && prev.lat != null ? prev.lat : other.lat,
-        lon: prev && prev.lon != null ? prev.lon : other.lon,
+        // 相手の Presence に位置がない（null）＝相手が位置を消した → こちらも消す。位置があるときは、向きの通信で届いた値を優先する
+        lat: other.lat == null ? null : prev && prev.lat != null ? prev.lat : other.lat,
+        lon: other.lat == null ? null : prev && prev.lon != null ? prev.lon : other.lon,
         place: prev ? prev.place : null, country: prev ? prev.country : null, animal: prev ? prev.animal : null, facing: prev ? prev.facing : false,
         want: prev ? prev.want : false, seen: prev ? prev.seen : Date.now(),
       };
@@ -2465,7 +2466,8 @@
       if (!partner || payload.id !== partner.id) return;
       partner.h = typeof payload.h === 'number' ? payload.h : null;
       partner.facing = !!payload.facing; partner.want = !!payload.want; partner.place = payload.place; partner.country = payload.country || partner.country; partner.animal = payload.animal || partner.animal;
-      if (payload.lat != null) { partner.lat = payload.lat; partner.lon = payload.lon; }
+      // 位置の項目がない＝前の値のまま（変わらない項目は省いて送るため）。項目があって null ＝相手が位置を消した → 消す
+      if ('lat' in payload) { partner.lat = payload.lat == null ? null : payload.lat; partner.lon = payload.lat == null ? null : payload.lon; }
       if (typeof payload.who === 'string') partner.who = payload.who.slice(0, 12);
       partner.seen = Date.now();
     });

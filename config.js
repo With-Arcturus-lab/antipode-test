@@ -21,11 +21,14 @@ window.ANTIPODE_ENV = Object.freeze({
   });
 })();
 
-/* 通信の件数を数える（テスト版だけ）。Realtime の WebSocket を出入りするフレームを種類ごとに数える。
-   画面に出すには URL の末尾に ?count=1 をつける。数は window.__rt で見られる */
+/* 通信の件数を数える（テスト版だけ・URLに ?count=1 のときだけ）。Realtime の WebSocket を出入りするフレームを数える。
+   ・Broadcast（向きなど。binary のフレーム）と Presence（presence / presence_state / presence_diff）を分けて数える
+   ・トークン更新（access_token の送信）と、つなぎ直し（WebSocket を開いた回数）も数える
+   ・フレーム数は料金上の件数とは同じではない。料金の比較は Supabase の使用量画面と見比べて行う */
 (() => {
-  if (!/[?&]count=1/.test(location.search)) return;   // 数えるのは ?count=1 のときだけ（ふだんのテストには影響させない）
-  const rt = window.__rt = { since: Date.now(), out: {}, in: {}, min: [] };
+  if (!/[?&]count=1/.test(location.search)) return;
+  const hm = () => new Date().toTimeString().slice(0, 5);
+  const rt = window.__rt = { since: Date.now(), out: {}, in: {}, min: [], sockets: 0, tokens: 0, tokenAt: [], opens: [] };
   const kind = d => {
     if (typeof d !== 'string') return 'binary';
     try { const m = JSON.parse(d); const ev = Array.isArray(m) ? m[3] : m.event; const p = Array.isArray(m) ? m[4] : m.payload;
@@ -33,31 +36,38 @@ window.ANTIPODE_ENV = Object.freeze({
       if (ev === 'presence') return 'presence:' + ((p && p.event) || '?');
       return ev; } catch (_) { return 'other'; }
   };
+  const group = k => /^(binary|broadcast)/.test(k) ? 'b' : /^presence/.test(k) ? 'p' : null;
   const add = (box, k) => { box[k] = (box[k] || 0) + 1; };
   const WS = window.WebSocket;
   if (WS) {
     window.WebSocket = function (url, proto) {
       const ws = proto === undefined ? new WS(url) : new WS(url, proto);
+      rt.sockets++; rt.opens.push(hm()); if (rt.opens.length > 20) rt.opens.shift();
       const send = ws.send.bind(ws);
-      ws.send = d => { add(rt.out, kind(d)); return send(d); };
+      ws.send = d => { const k = kind(d); add(rt.out, k); if (k === 'access_token') { rt.tokens++; rt.tokenAt.push(hm()); if (rt.tokenAt.length > 20) rt.tokenAt.shift(); } return send(d); };
       ws.addEventListener('message', e => add(rt.in, kind(e.data)));
       return ws;
     };
     window.WebSocket.prototype = WS.prototype;
     Object.assign(window.WebSocket, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 });
   }
-  const sum = box => Object.entries(box).filter(([k]) => /^(broadcast|presence|binary)/.test(k)).reduce((a, [, v]) => a + v, 0);
-  let last = { o: 0, i: 0 };
-  setInterval(() => { const o = sum(rt.out), i = sum(rt.in); rt.min.push({ t: new Date().toTimeString().slice(0, 5), out: o - last.o, in: i - last.i }); if (rt.min.length > 180) rt.min.shift(); last = { o, i }; }, 60000);
+  const tot = (box, g) => Object.entries(box).filter(([k]) => group(k) === g).reduce((a, [, v]) => a + v, 0);
+  const snap = () => ({ bo: tot(rt.out, 'b'), bi: tot(rt.in, 'b'), po: tot(rt.out, 'p'), pi: tot(rt.in, 'p') });
+  let last = snap();
+  setInterval(() => { const n = snap(); rt.min.push({ t: hm(), bo: n.bo - last.bo, bi: n.bi - last.bi, po: n.po - last.po, pi: n.pi - last.pi }); if (rt.min.length > 240) rt.min.shift(); last = n; }, 60000);
   addEventListener('DOMContentLoaded', () => {
     const el = document.createElement('pre'); el.id = 'rtCount';
     el.style.cssText = 'position:fixed;right:4px;top:22px;z-index:100000;margin:0;padding:5px 7px;font:10px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.75);border-radius:6px;pointer-events:none;white-space:pre';
     document.body.appendChild(el);
     setInterval(() => {
-      const m = Math.max(1, (Date.now() - rt.since) / 60000), o = sum(rt.out), i = sum(rt.in);
-      const lst = (box) => Object.entries(box).filter(([k]) => /^(broadcast|presence|binary)/.test(k)).map(([k, v]) => '  ' + k + ' ' + v).join('\n');
-      const pm = rt.min.slice(-1)[0];
-      el.textContent = '送信 ' + o + '  受信 ' + i + '  (' + m.toFixed(1) + '分)\n直近1分 送' + (pm ? pm.out : '-') + ' 受' + (pm ? pm.in : '-') + '\n送信の内訳\n' + lst(rt.out) + '\n受信の内訳\n' + lst(rt.in);
+      const m = (Date.now() - rt.since) / 60000, n = snap(), pm = rt.min.slice(-1)[0];
+      el.textContent =
+        '経過 ' + m.toFixed(1) + '分（' + new Date(rt.since).toTimeString().slice(0, 5) + '〜）\n' +
+        'Broadcast 送' + n.bo + ' 受' + n.bi + '\n' +
+        'Presence  送' + n.po + ' 受' + n.pi + '\n' +
+        '直近1分 B 送' + (pm ? pm.bo : '-') + ' 受' + (pm ? pm.bi : '-') + ' / P 送' + (pm ? pm.po : '-') + ' 受' + (pm ? pm.pi : '-') + '\n' +
+        'つなぎ直し ' + Math.max(0, rt.sockets - 1) + '回 ' + rt.opens.slice(1).slice(-3).join(' ') + '\n' +
+        'トークン更新 ' + rt.tokens + '回 ' + rt.tokenAt.slice(-3).join(' ');
     }, 1000);
   });
 })();

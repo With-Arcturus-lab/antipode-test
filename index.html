@@ -550,7 +550,7 @@
   .sign.toLeft { left: auto; right: 4px; transform: none; }
   .sign.main { font-size: 12px; background: #7d5128; }
   .sign b { display: block; font-weight: 700; }
-  .sign small { display: block; font-size: 10.5px; font-weight: 400; line-height: 1.35; opacity: .92; margin-top: 1px; white-space: normal; min-width: 8.5em; }
+  .sign small { display: none; font-size: 10.5px; font-weight: 400; line-height: 1.35; opacity: .92; margin-top: 1px; white-space: normal; min-width: 8.5em; }
   .sign:has(small) { width: max-content; max-width: 150px; }
   #globe .sign { left: auto; right: 10px; transform: none; }   /* 右はしの音楽ボタンにかからないよう、地球儀の右寄りにそろえて左へのばす */
   @media (max-width: 340px) {   /* 小さいスマホ：札を少し小さくして、重ならないようにする */
@@ -563,6 +563,9 @@
   /* 使ったあとも、部屋の何もないところをさわると、場所の名前だけ出る */
   .stage.reveal .seen > .sign { display: block; animation: signIn .25s ease-out both; }
   .stage.reveal .seen > .sign small { display: none; }
+  /* ふだんは名前だけ。部屋の何もないところをさわると、まだ使っていない入口には一言も出る */
+  .stage.reveal .spot:not(.seen) > .sign small { display: block; }
+  body.revealCaps .icon[data-desc]:not(.seen)::after { content: attr(data-cap) "\A" attr(data-desc); }
   body.revealCaps .icon[data-cap].seen::after { content: attr(data-cap); position: absolute; white-space: pre; font-size: 10px; line-height: 1.3; font-weight: 700;
     color: #ffefc8; background: rgba(15,22,48,.82); border: 1px solid rgba(243,230,207,.25); padding: 4px 6px; border-radius: 6px; pointer-events: none; right: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
   /* 窓の星（星の子が呼んでいる）：練習するまで、ときどきまたたく */
@@ -835,7 +838,7 @@
   </div>
   <button class="icon corner tr" id="inviteBtn" title="外で待ち合わせ" data-hint="invite" data-cap="外で待ち合わせ"><img class="pixIcon" src="img_invite.png?v=1" alt=""></button>
   <button class="icon corner tr3 bgmIcon" id="roomBgmBtn" title="音楽">🎵</button>
-  <button class="icon corner tr2" id="famBtn" title="家族の部屋" data-hint="family" data-cap="家族の部屋&#10;家族や友だちを招いて"><img class="pixIcon" src="img_family.png?v=1" alt=""></button>
+  <button class="icon corner tr2" id="famBtn" title="家族の部屋" data-hint="family" data-cap="家族の部屋" data-desc="家族や友だちを招いて"><img class="pixIcon" src="img_family.png?v=1" alt=""></button>
   <button class="icon" id="animalBtn" title="動物をえらぶ" data-hint="animal" data-cap="動物をかえる" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
   <button class="icon" id="acctBtn" title="メニュー" data-hint="acct" data-cap="メニュー" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));"><img class="pixIcon" src="img_menu.png?v=1" alt=""><span class="dot hidden" id="acctDot"></span></button>
   <div id="counter" class="corner tl" title="今日のきろく">
@@ -1276,7 +1279,7 @@
   const tr = (s, ...a) => { const r = I18N[s] != null ? I18N[s] : s; return a.length ? r.replace(/\{(\d)\}/g, (_, i) => a[+i]) : r; };
   const LOCALE = { ja: 'ja-JP', en: 'en-GB', ko: 'ko-KR', fr: 'fr-FR', 'zh-hans': 'zh-CN', 'zh-hant': 'zh-TW', it: 'it-IT', es: 'es-419', pt: 'pt-BR' }[LANG] || 'ja-JP';
   // 画面の文字（HTMLに書いた文字も、あとからJSが入れた文字も）を、辞書にあれば置きかえる
-  const I18N_ATTRS = ['title', 'placeholder', 'aria-label', 'data-cap'];
+  const I18N_ATTRS = ['title', 'placeholder', 'aria-label', 'data-cap', 'data-desc'];
   function trAttrs(el) {
     for (const a of I18N_ATTRS) {
       const v = el.getAttribute(a); if (!v || I18N[v.trim()] == null) continue;
@@ -3880,7 +3883,7 @@
     if (e.target.closest('[data-hint], button, #counter, .modal, .sheet')) return;
     const st = $('scene-room').querySelector('.stage');
     st.classList.remove('reveal'); void st.offsetWidth; st.classList.add('reveal'); document.body.classList.add('revealCaps');   // 使った入口も、名前だけ出す
-    clearTimeout(revealTimer); revealTimer = setTimeout(() => { st.classList.remove('reveal'); document.body.classList.remove('revealCaps'); }, 2500);
+    clearTimeout(revealTimer); revealTimer = setTimeout(() => { st.classList.remove('reveal'); document.body.classList.remove('revealCaps'); }, 4000);
   });
   $('findBack').addEventListener('click', backToRoom);
 

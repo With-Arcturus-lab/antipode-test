@@ -2354,6 +2354,16 @@
   // ===== Supabase =====
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   // Realtime は、すべて非公開（private）のチャンネルで開く。入れるかどうかはサーバーが決める（公開ではつながない）
+  // 調べもの用：?debug=1 のときだけ、外で出会うまでの各段階の時刻を左上に出す（IDや位置は出さない）
+  const TLOG = /[?&]debug=1/.test(location.search); let tlog0 = 0, tlogLines = [];
+  function tlog(label) {
+    if (!TLOG) return;
+    const now = Date.now(); if (label === 'start' || !tlog0) { tlog0 = now; tlogLines = []; }
+    tlogLines.push(((now - tlog0) / 1000).toFixed(1) + 's ' + label); tlogLines = tlogLines.slice(-14);
+    let el = document.getElementById('tlogBox');
+    if (!el) { el = document.createElement('pre'); el.id = 'tlogBox'; el.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99999;margin:0;padding:6px 8px;font:11px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.78);border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(el); }
+    el.textContent = tlogLines.join('\n');
+  }
   function openChannel(name, config) { return sb.channel(name, { config: Object.assign({}, config, { private: true }) }); }
   // 非公開のチャンネルには、ログインしてから入る（ログインの準備ができるまで待つ）
   //  一度ログインを確かめたら、あとは確かめ直さない（トークンの更新は supabase-js が Realtime に渡す。毎回確かめると、ほかのタブとの順番待ちで遅くなる）
@@ -2387,12 +2397,16 @@
     return 'room';
   }
   let myStateAt = Date.now();
+  let worldWith = null, worldPt = 0;   // 知らない人と組んだ相手（使い捨ての番号）と、部屋の名前に使う時刻。相手が同じ部屋に来られるように一覧に載せる
   function setWorldState() {
     if (!worldJoined) return;
     const st = currentWorldState();
     if (st === worldState) return;
     worldState = st; myStateAt = Date.now();
-    world.track({ state: st, at: myStateAt, tw: tag(myId, 'world') });
+    if (st === 'waiting') tlog('start'); tlog('状態 ' + st);
+    const pair = (st === 'matched' || st === 'facing') && worldWith ? { with: worldWith, pt: worldPt } : {};
+    if (st === 'waiting' || st === 'room' || st === 'coffee' || st === 'family' || st === 'inviting') { worldWith = null; worldPt = 0; }
+    world.track(Object.assign({ state: st, at: myStateAt, tw: tag(myId, 'world') }, pair));
   }
   function worldPeople() {
     if (!world) return [];
@@ -2495,13 +2509,15 @@
 
     // 入る前に、この部屋の席を取る（席は2つだけ。3人目は入れない）
     const ch = channel, fineRoom = roomFine;
+    tlog('部屋へ ' + (fineRoom ? '招待' : '知らない人'));
     (async () => {
-      await rtAuth();
+      await rtAuth(); tlog('ログイン確認');
       let seat = null;
       for (let i = 0; i < 3 && seat === null; i++) {
         try { const r = await sb.rpc('claim_room', { t: 'room:' + id }); if (!r.error) seat = !!r.data; } catch (_) {}
         if (seat === null) await new Promise(r => setTimeout(r, 1500));
       }
+      tlog('席 ' + seat);
       if (channel !== ch) return;
       if (seat !== true) {
         if (seat === false && fineRoom) { full = true; note('outsideNote', 'この招待は、もう二人がつながっています'); }
@@ -2512,6 +2528,7 @@
       }
       ch.subscribe(async st => {
         if (channel !== ch) return;
+        tlog('部屋の通信 ' + st);
         if (st === 'SUBSCRIBED') { joined = true; await ch.track(presencePayload()); }
         else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') note('outsideNote', 'つながりませんでした。電波を確認して、もう一度ドアから出てください');
       });
@@ -2558,28 +2575,39 @@
   let matchTimer = null, matchGiveUp = null;
   function scheduleMatch() {
     clearTimeout(matchTimer);
+    if (scene === 'outside' && worldState === 'waiting') tlog('一覧の更新');
     matchTimer = setTimeout(tryMatch, 1200);   // 人の出入りが落ち着くのを少し待つ
   }
   function tryMatch() {
     if (scene !== 'outside' || isHost || invitedRoom || channel || worldState !== 'waiting') return;
+    // 先に誰かが自分と組んで部屋に入っていたら、その部屋へ行く（一覧の更新が行き違っても、待ちぼうけにしない）
+    const asked = worldPeople().find(x => x.id !== myKey && (x.state === 'matched' || x.state === 'facing') && x.with === myKey && Number(x.pt) > 0);
+    if (asked) { tlog('組まれていた'); return pairWith(asked.id, Number(asked.pt)); }
     const people = worldPeople().filter(x => x.state === 'waiting');
+    tlog('組み合わせ判定 待っている人' + people.length);
     if (!people.some(x => x.id === myKey)) people.push({ id: myKey, state: 'waiting', at: myStateAt });
     people.sort((a, b) => (a.at - b.at) || (a.id < b.id ? -1 : 1));
     const i = people.findIndex(x => x.id === myKey);
     const other = people[i % 2 === 0 ? i + 1 : i - 1];
     if (!other) return;   // まだ相手がいない
-    const roomName = 'm-' + [myKey, other.id].sort().join('-') + '-' + Math.min(myStateAt, Number(other.at) || myStateAt);
+    pairWith(other.id, Math.min(myStateAt, Number(other.at) || myStateAt));
+  }
+  function pairWith(otherId, pt) {
+    const roomName = 'm-' + [myKey, otherId].sort().join('-') + '-' + pt;
+    worldWith = otherId; worldPt = pt;
     joinRoom(roomName, false);   // ランダムで会う相手
     setWorldState();
     // 相手が来なかったら（行き違いなど）、あきらめてまた待つ
     clearTimeout(matchGiveUp);
     matchGiveUp = setTimeout(() => {
+      if (scene === 'outside' && channel && !partner) tlog('8秒来ないのであきらめる');
       if (scene === 'outside' && channel && !partner) { leaveRoom(false); setWorldState(); scheduleMatch(); }
     }, 8000);
   }
 
   // 相手が見つかった：流れ星が流れてきて、方角を探す画面へ
   function partnerFound() {
+    tlog('相手が見つかった');
     closeInvite(true);
     note('outsideNote', '');
     const st = $('shootingStar');

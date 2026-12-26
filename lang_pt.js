@@ -1,5 +1,12 @@
 /* Antipode のことば：pt（日本語の文 → この言語）。あいことばの単語は BIP-39 の公式リスト（github.com/bitcoin/bips） */
 window.I18N = {
+"ドアの外に出てみよう": "Experimente sair pela porta",
+"ここでは、同じ時間に\n同じ空の下にいる誰かと出会えます。\n名前も顔も分かりません。": "Aqui você pode encontrar alguém que está sob o mesmo céu, no mesmo momento.\nVocê não saberá o nome nem o rosto.",
+"誰かいるようです。\n左右になぞって、探してみよう": "Parece que há alguém lá fora.\nDeslize para os lados para procurar",
+"誰かいるようです。\nスマホを回して、探してみよう": "Parece que há alguém lá fora.\nGire o celular para procurar",
+"こんなふうに、誰かと見つめあってハグができる場所です。": "É um lugar onde você pode olhar para alguém e dar um abraço.",
+"さみしいとき、疲れたとき、誰かを励ましたいとき、空の下に出てみてください。": "Quando se sentir sozinho, cansado ou quiser animar alguém, saia para debaixo do céu.",
+"このまま外で待ってみる": "Continuar esperando lá fora",
 "家族の部屋には、大切な人を招待して。\n電話するほどの用事がなくても、\nちょっと顔を見に来られる。": "Convide os seus para o quarto da família.\nMesmo sem motivo para ligar,\npasse para dar um oi.",
 "外では、スマホの向き（コンパス）も使います。": "Lá fora, também usamos a direção do celular (bússola).",
 "位置は、受けとった瞬間に約1kmの細かさにぼかします。アプリは、それより細かい位置を持ちません。": "Sua localização é desfocada para cerca de 1 km assim que a recebemos. O app não guarda nada mais preciso.",

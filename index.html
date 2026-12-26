@@ -336,7 +336,7 @@
   /* ===== 招待URLのポップアップ ===== */
   /* モーダルの閉じるボタン：右上の小さな×（読み進めても、上に残る） */
   .sheet { position: relative; }
-  .sheet button.xClose { position: sticky; top: 0; z-index: 2; align-self: flex-end; flex: none; width: 40px; height: 40px; min-width: 0; padding: 0; margin: -12px -6px -28px auto;
+  .sheet button.xClose { position: sticky; top: 0; z-index: 2; align-self: flex-end; flex: none; width: 44px; height: 44px; min-width: 0; padding: 0; margin: -12px -8px -32px auto;
     display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: rgba(243,230,207,.08); color: #f3e6cf; box-shadow: none; opacity: .85; cursor: pointer; }
   .sheet button.xClose:hover, .sheet button.xClose:focus-visible { background: rgba(243,230,207,.18); opacity: 1; }
   .sheet button.xClose svg { width: 14px; height: 14px; image-rendering: pixelated; }
@@ -623,6 +623,12 @@
   #firstAsk .asheet, #newAsk .asheet { gap: 12px; }
   #tutAsk .asheet > div { display: flex; flex-direction: column; gap: 12px; }
   #passRemind .asheet { gap: 12px; }
+  /* スマホ：上の時計・切り欠き、下のバーにかからないように。画面の高さは、ツールバーを除いた高さ（dvh）で測る */
+  #acctModal, #linkAsk, #famModal, #famJoin, #firstAsk, #firstLink, #newAsk, #locAsk, #tutAsk, #passRemind, #nickAsk, #inviteModal, #recordModal {
+    padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  .asheet, #recordModal .sheet { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .asheet { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .asheet > *:last-child { margin-bottom: 4px; }
   #passRemind button.textLink, #tutAsk button.textLink, #acctModal button.textLink { background: none; border: none; box-shadow: none; padding: 6px; font-size: 13px; color: #f3e6cf; opacity: .8; text-decoration: underline; text-underline-offset: 3px; }
   #firstAsk button, #newAsk button { font-size: 16px; padding: 14px; }
   #locAsk .asheet { gap: 10px; }

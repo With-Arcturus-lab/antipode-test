@@ -3212,10 +3212,24 @@
   }
   let evActive = null;
   const evModes = () => evActive ? EVENT_MODES[evActive].modes.map(m => evMode(m.k)) : [];
+  // 今いる場所と期間に合わせて、選んでいる過ごし方をそろえる（ボタン・頭上のアイコン・動きを同じにする）
+  //  談話室の期間中：ごはん → おもち、ぼーっと → 餅つき
+  //  期間外や家族の部屋：おもち → ごはん、餅つき → ぼーっと（開き直したときも）
+  function evFix() {
+    const rp = hall === 'coffee' && evActive ? EVENT_MODES[evActive].replaces || {} : {};
+    let want = myMode;
+    if (evMode(myMode)) {
+      if (!Object.values(rp).includes(myMode)) {
+        const back = Object.values(EVENT_MODES).map(E => Object.entries(E.replaces || {}).find(([, v]) => v === myMode)).find(Boolean);
+        want = back ? back[0] : 'break';
+      }
+    } else if (rp[myMode]) want = rp[myMode];
+    if (want !== myMode) setMyMode(want);
+  }
   function evRefresh() {   // 開いたとき・1分ごと・画面に戻ったとき。期間が変わったら、ボタンと絵を入れ替える
     const e = evNow();
-    if (e === evActive) return;
-    const prev = evActive; evActive = e;
+    if (e === evActive) { evFix(); return; }
+    evActive = e;
     if (e && !SHEETS['ev_' + e]) {   // その期間になってはじめて、絵を読みこむ（ふだんは通信しない）
       SHEETS['ev_' + e] = EVENT_MODES[e].sheet;
       const img = new Image(); img.src = EVENT_MODES[e].sheet.url;
@@ -3223,12 +3237,7 @@
         .then(() => { sheetReady['ev_' + e] = true; }, () => { delete SHEETS['ev_' + e]; });   // 読めなかったら、ふだんの近い過ごし方の絵で
       evImgs.push(img);
     }
-    const rp = e ? EVENT_MODES[e].replaces || {} : {};
-    if (rp[myMode]) setMyMode(rp[myMode]);   // 入れ替わったボタンを選んでいた人は、入れ替え先へ（ごはん → おもち など）
-    else if (evMode(myMode) && !evModes().some(m => m.k === myMode)) {   // 期間が終わったら、入れ替える前のボタンへ（おもち → ごはん など）
-      const back = Object.entries((prev && EVENT_MODES[prev].replaces) || {}).find(([, v]) => v === myMode);
-      setMyMode(back ? back[0] : 'break');
-    }
+    evFix();
     if (scene === 'coffee') renderModeBar();
   }
   const evImgs = [];
@@ -3393,6 +3402,7 @@
     setTimeout(bgmSync, 0);
     coffeeNo = 1; coffeeSince = Date.now();
     actors.forEach((_, id) => removeActor(id));
+    evFix();   // 談話室か家族の部屋かで、過ごし方をそろえてから入る
     makeActor(myKey, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, (hall === 'family' ? famMyNick() : myNick) || null);
     renderModeBar();
     note('coffeeNote', '');
@@ -3513,9 +3523,10 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && scene === 'coffee') coffeeLast = Date.now(); else { tickCoffee(); flushCoffee(); } });
 
   function renderModeBar() {
-    const rp = evActive ? EVENT_MODES[evActive].replaces || {} : {};
+    const inLounge = hall === 'coffee' && evActive;   // イベントの過ごし方は、談話室だけ（家族の部屋はいつもの6つ）
+    const rp = inLounge ? EVENT_MODES[evActive].replaces || {} : {};
     const list = MODES.map(m => rp[m.k] ? evMode(rp[m.k]) : m)   // 入れ替えるボタンは、同じ場所にイベントの過ごし方を出す
-      .concat(evModes().filter(m => !Object.values(rp).includes(m.k)));
+      .concat(inLounge ? evModes().filter(m => !Object.values(rp).includes(m.k)) : []);
     $('modeBar').classList.toggle('many', list.length > 6);
     $('modeBar').innerHTML = list.map(m => `<button data-k="${m.k}" class="${m.k === myMode ? 'on' : ''}" title="${m.n}"><span class="mi">${m.i}</span><span class="mn">${m.n}</span></button>`).join('');
     $('modeBar').querySelectorAll('button').forEach(b => b.addEventListener('click', () => setMyMode(b.dataset.k)));

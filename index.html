@@ -1627,10 +1627,11 @@
     hug:    { box: [433, 131, 31, 36], d: 33, block: 3 },
     pano:   { box: [1514, 138, 37, 33], d: 33, block: 1 },
   };
-  const MOON_DEBUG = (() => {   // ?debug=1 があって、moon= に0〜1の数が入っているときだけ、その形にする。それ以外は null
-    if (!/[?&]debug=1/.test(location.search)) return null;
-    const m = location.search.match(/[?&]moon=([0-9]*\.?[0-9]+)/); if (!m) return null;
-    const v = parseFloat(m[1]); return Number.isFinite(v) && v >= 0 && v <= 1 ? v : null;
+  const MOON_DEBUG = (() => {   // ?debug=1（ちょうど1）があって、moon= の値の全体が0〜1の数のときだけ、その形にする。それ以外は null
+    let q; try { q = new URLSearchParams(location.search); } catch (_) { return null; }
+    if (q.get('debug') !== '1') return null;
+    const raw = q.get('moon'); if (raw === null || !/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)) return null;
+    const v = Number(raw); return Number.isFinite(v) && v >= 0 && v <= 1 ? v : null;
   })();
   function moonPhase() {   // 0＝新月 → 0.5＝満月 → 1＝次の新月
     if (MOON_DEBUG !== null) return MOON_DEBUG % 1;

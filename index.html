@@ -24,7 +24,7 @@
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=7"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=8"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -1168,7 +1168,7 @@
       <button class="textLink" id="tutAskBack">部屋にもどる</button>
     </div>
     <div id="tutAskUse" class="hidden">
-      <p class="sheetTitle">スマホを向けて、光を探します</p>
+      <p class="sheetTitle">スマホを向けて、星の子の光を探します</p>
       <p class="sub">向きを知るために、スマホのコンパスを使います。位置情報は使いません。</p>
       <p class="sub">コンパスがない端末では、指で左右になぞって探します。</p>
       <button id="tutAskStart">はじめる</button>
@@ -1627,9 +1627,13 @@
     hug:    { box: [433, 131, 31, 36], d: 33, block: 3 },
     pano:   { box: [1514, 138, 37, 33], d: 33, block: 1 },
   };
-  const MOON_DEBUG = /[?&]debug=1/.test(location.search) && (location.search.match(/[?&]moon=([0-9.]+)/) || [])[1];
+  const MOON_DEBUG = (() => {   // ?debug=1 があって、moon= に0〜1の数が入っているときだけ、その形にする。それ以外は null
+    if (!/[?&]debug=1/.test(location.search)) return null;
+    const m = location.search.match(/[?&]moon=([0-9]*\.?[0-9]+)/); if (!m) return null;
+    const v = parseFloat(m[1]); return Number.isFinite(v) && v >= 0 && v <= 1 ? v : null;
+  })();
   function moonPhase() {   // 0＝新月 → 0.5＝満月 → 1＝次の新月
-    if (MOON_DEBUG !== undefined) return ((+MOON_DEBUG % 1) + 1) % 1;
+    if (MOON_DEBUG !== null) return MOON_DEBUG % 1;
     const days = Date.now() / 86400000 + 2440587.5 - 2451550.259;   // 2000年1月6日の新月からの日数
     return ((days / 29.530588853) % 1 + 1) % 1;
   }
@@ -2208,7 +2212,7 @@
   }
   const seekSay = () => tut && tut.first
     ? (tut.virtual ? '誰かいるようです。\n左右になぞって、探してみよう' : '誰かいるようです。\nスマホを回して、探してみよう')
-    : (tut && tut.virtual ? '左右になぞって、光を画面のまんなかへ' : 'スマホを向けて、光を画面のまんなかへ');
+    : (tut && tut.virtual ? '左右になぞって、星の子の光を画面のまんなかへ' : 'スマホを向けて、星の子の光を画面のまんなかへ');
   // 流れ星：向いている方から右か左へ100°ずれたところに落ちる
   function tutFall() {
     if (!tut) return;

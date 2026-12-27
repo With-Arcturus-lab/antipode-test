@@ -1590,12 +1590,18 @@
   // （スマホのブラウザによってはGIFが止まって見えることがあるので、自分でコマを切り替える）
   const gifs = {};
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SEASON_GIFS = { room: 'room_' };   // 季節で絵が変わる背景（room_winter.gif など）
+  function gifFile(name) { return SEASON_GIFS[name] ? SEASON_GIFS[name] + famSeason() + '.gif?v=1' : name + '.gif'; }
   async function loadGifs() {
-    if (reduceMotion || !window.gifuct) return;   // 動きを減らす設定の人には、動かさない
+    for (const cv of document.querySelectorAll('canvas[data-gif]')) {   // GIFが読めないときのための絵も、季節の絵にする
+      const img = cv.previousElementSibling, file = gifFile(cv.dataset.gif);
+      if (SEASON_GIFS[cv.dataset.gif] && img && img.tagName === 'IMG') img.setAttribute('src', file);
+    }
+    if (!window.gifuct) return;
     for (const cv of document.querySelectorAll('canvas[data-gif]')) {
       const name = cv.dataset.gif;
       try {
-        const buf = await (await fetch(name + '.gif')).arrayBuffer();
+        const buf = await (await fetch(gifFile(name))).arrayBuffer();
         const gif = gifuct.parseGIF(buf);
         const tmp = document.createElement('canvas');
         gifs[name] = { name, gif, frames: gif.frames.filter(f => f.image), cv, ctx: cv.getContext('2d', { willReadFrequently: true }), tmp, tctx: tmp.getContext('2d'), i: 0, next: 0 };
@@ -1614,10 +1620,11 @@
     g.next = performance.now() + (f.delay || 200);
     g.i = (g.i + 1) % g.frames.length;
     if (!g.cv.classList.contains('ready')) g.cv.classList.add('ready');
+    g.drawn = true;
   }
   setInterval(() => {
     const g = gifs[scene];
-    if (g && performance.now() >= g.next) drawGifFrame(g);
+    if (g && performance.now() >= g.next && !(reduceMotion && g.drawn)) drawGifFrame(g);   // 動きを減らす設定の人には、最初の1コマ（と月）だけ
   }, 40);
 
 

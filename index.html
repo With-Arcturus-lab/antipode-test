@@ -3747,7 +3747,9 @@
     firstOutGo = true; starOff();
     let seen = false; try { seen = !!localStorage.getItem('antipode-loc-seen'); } catch (_) {}
     if (seen) askCompass();   // 説明のシートが出ないとき：押した操作の中でコンパスを聞く（iPhoneの決まり）
-    needWorld().then(() => { firstOutGo = false; markSeen('door'); startTutor(true); });
+    // 位置情報の許可にも答えてから、外の説明を始める（許可の画面の裏で、説明が流れてしまわないように。答えが遅いときも8秒で始める）
+    needWorld().then(ok => (ok ? Promise.race([getLocation(), new Promise(r => setTimeout(r, 8000))]) : null))
+      .then(() => { firstOutGo = false; markSeen('door'); startTutor(true); });
   }
 
   // ===== 星の子の練習へのさそい =====

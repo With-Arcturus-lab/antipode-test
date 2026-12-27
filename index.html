@@ -124,7 +124,7 @@
      moves.webp  ：7匹 × 歩き・眠り・表情・ぼんやり・まばたき（どちらも1行に1匹） */
   .chara { --s: .5; --c: 0; --r: 0; --cw: 126px; --ch: 157px; --sw: 504px; --sh: 1099px;
     width: calc(var(--cw) * var(--s)); height: calc(var(--ch) * var(--s));
-    background: url(animals.webp?v=2) no-repeat; image-rendering: pixelated;
+    background: url(animals_v2.webp) no-repeat; image-rendering: pixelated;
     background-size: calc(var(--sw) * var(--s)) calc(var(--sh) * var(--s));
     background-position: calc(var(--cw) * -1 * var(--s) * var(--c)) calc(var(--ch) * -1 * var(--s) * var(--r)); }
   .roomSpot { position: absolute; transition-property: left, top; transition-timing-function: linear; cursor: pointer; }
@@ -294,7 +294,7 @@
   .hugOrb { position: absolute; --s: calc(var(--stage, 1) * .85); margin: calc(-155px * var(--s)) 0 0 calc(-63.5px * var(--s)); opacity: 0; transform-origin: 50% 100%; }
   .hugFlip { transform: scaleX(-1); }
   .hugSprite { --c: 0; --r: 0; width: calc(127px * var(--s)); height: calc(155px * var(--s));
-    background: url(hugs.webp?v=2) no-repeat; image-rendering: pixelated;
+    background: url(hugs_v2.webp) no-repeat; image-rendering: pixelated;
     background-size: calc(508px * var(--s)) calc(1085px * var(--s));
     background-position: calc(-127px * var(--s) * var(--c)) calc(-155px * var(--s) * var(--r)); }
   #scene-hug.play .hugOrb.me  { animation: hugL 3.4s ease-in-out forwards; }
@@ -506,7 +506,7 @@
   .sp5 .pic { background-image: url(room.gif); background-position: 50% 78%; }
   .scenePic .who { position: absolute; }
   .scenePic .who i { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font-style: normal; font-size: 13px; line-height: 1; padding: 3px 5px; border-radius: 9px; background: rgba(20,12,6,.7); }
-  .chara.cmc { --s: .42; --cw: 134px; --ch: 160px; --sw: 2680px; --sh: 1120px; background-image: url(coffee_moves.webp?v=2); position: relative; animation: bob 3.2s ease-in-out infinite; }
+  .chara.cmc { --s: .42; --cw: 134px; --ch: 160px; --sw: 2680px; --sh: 1120px; background-image: url(coffee_moves_v2.webp); position: relative; animation: bob 3.2s ease-in-out infinite; }
   .sp4 .w1 { left: 22px; top: 118px; } .sp4 .w1 .chara { --c: 16; animation-delay: -.4s; }
   .sp4 .w2 { left: 102px; top: 126px; } .sp4 .w2 .chara { --c: 0; animation-delay: -1.6s; }
   .sp4 .w3 { left: 180px; top: 116px; } .sp4 .w3 .chara { --c: 4; animation-delay: -2.4s; }
@@ -1493,10 +1493,10 @@
   }
   setIcon(myAnimal);
   const SHEETS = {
-    base: { url: 'animals.webp?v=2', cw: 126, ch: 157, sw: 504, sh: 1099 },   // ?v=2：7匹にしたときの絵（古い絵が残らないように）
-    mv:   { url: 'moves.webp?v=2',   cw: 134, ch: 160, sw: 2546, sh: 1120 },
-    cm:   { url: 'coffee_moves.webp?v=2', cw: 134, ch: 160, sw: 2680, sh: 1120 },   // 談話室での過ごし方
-    rm:   { url: 'room_moves.webp?v=2', cw: 160, ch: 160, sw: 7680, sh: 1120 },     // 自分の部屋での過ごし方（12種類×4コマ）
+    base: { url: 'animals_v2.webp', cw: 126, ch: 157, sw: 504, sh: 1099 },   // _v2：7匹にしたときの絵。前の版が使う5匹の絵（animals.webp など）は、そのまま残す
+    mv:   { url: 'moves_v2.webp',   cw: 134, ch: 160, sw: 2546, sh: 1120 },
+    cm:   { url: 'coffee_moves_v2.webp', cw: 134, ch: 160, sw: 2680, sh: 1120 },   // 談話室での過ごし方
+    rm:   { url: 'room_moves_v2.webp', cw: 160, ch: 160, sw: 7680, sh: 1120 },     // 自分の部屋での過ごし方（12種類×4コマ）
   };
   // moves.webp の列：歩き0-3、眠り4-7、うれしい8、手をふる9、しょんぼり10、むっ11、ぼんやり12-15、まばたき16-18
   const MV = { walk: [0, 1, 2, 3], sleep: [4, 5, 6, 7], happy: 8, wave: 9, sad: 10, pout: 11, idle: [12, 13, 14, 15], blink: [16, 17, 18] };

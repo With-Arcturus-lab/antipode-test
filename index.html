@@ -1663,7 +1663,9 @@
       const tmp = document.createElement('canvas');
       gifs[name] = { name, file, gif, frames: gif.frames.filter(f => f.image), cv, ctx: cv.getContext('2d', { willReadFrequently: true }), tmp, tctx: tmp.getContext('2d'), i: 0, next: 0 };
       if (name === scene) drawGifFrame(gifs[name]);
-    } catch (_) { /* 失敗したら、ふつうのGIF（か静止画）のまま */ }
+    } catch (_) {   // 失敗したら、今の絵を残す。入れ替えのときは、次の1分チェックでもう一度取りに行く
+      if (gifs[name]) gifs[name].loading = false;
+    }
   }
   async function loadGifs() {
     if (!window.gifuct) return;
@@ -1677,7 +1679,7 @@
       const g = gifs[cv.dataset.gif];
       if (g && !g.loading && g.file !== gifFile(cv.dataset.gif)) { g.loading = true; loadGif(cv); }
     }
-    if (typeof panoShown !== 'undefined' && panoShown && panoShown !== panoFile()) moonPano();
+    if (panoShown !== panoFile() && panoWant !== panoFile()) moonPano();   // 読み込み中なら待つ。失敗していたら、もう一度
     if (hall === 'family') famBgSet();
   }
   setInterval(bgRefresh, 60000);
@@ -1776,18 +1778,25 @@
   }
   // 外の景色（1枚の横長の絵）は、月を描き替えた絵を作って、背景にする。絵は季節で変わる（pano_winter.webp など）
   function panoFile() { return 'pano_' + famSeason() + '.webp?v=1'; }
-  let panoUrl = '', panoShown = '';
+  let panoUrl = '', panoShown = '', panoWant = '';   // 表示できた外の絵／いま読み込んでいる外の絵
   function moonPano() {
-    const img = new Image();
+    const img = new Image(), file = panoFile();
+    panoWant = file;
+    const fail = () => { if (panoWant === file) panoWant = ''; };   // 失敗したら、今の絵を残して、次の1分チェックでもう一度
     img.onload = () => {
       try {
         const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
         const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0);
         moonErase(ctx, MOON_SPOTS.pano); moonDraw(ctx, MOON_SPOTS.pano);
-        cv.toBlob(b => { if (!b) return; const u = URL.createObjectURL(b); $('pano').style.backgroundImage = `url(${u})`; if (panoUrl) URL.revokeObjectURL(panoUrl); panoUrl = u; }, 'image/png');
-      } catch (_) {}
+        cv.toBlob(b => {
+          if (!b) return fail();
+          const u = URL.createObjectURL(b); $('pano').style.backgroundImage = `url(${u})`; if (panoUrl) URL.revokeObjectURL(panoUrl); panoUrl = u;
+          panoShown = file; if (panoWant === file) panoWant = '';   // 表示できてから「切り替え済み」にする
+        }, 'image/png');
+      } catch (_) { fail(); }
     };
-    panoShown = panoFile(); img.src = panoShown;
+    img.onerror = fail;
+    img.src = file;
   }
   function moonRefresh() {   // 1時間ごとに、月の形が変わっていたら描き直す
     let p = moonPhase(); const key = (moonSouth ? 's' : 'n') + Math.round(p * 120);

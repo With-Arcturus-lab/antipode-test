@@ -3361,6 +3361,7 @@
     if (!onSofaY(ny)) a.el.classList.remove('onSofa');
     a.el.classList.remove('hopping'); void a.el.offsetWidth; a.el.classList.add('hopping');
     placeActor(a, nx, ny, 0.6);
+    if (a.mine) coffeeTrack();   // 飛び乗った先（ソファ）も、みんなに知らせる（知らせないと、ほかの人の画面ではテーブルの横に止まったままに見える）
     a.wt = setTimeout(() => { a.el.classList.remove('hopping'); a.el.classList.toggle('onSofa', onSofaY(ny)); actorRest(a); }, 600);
     return 0.6;
   }
@@ -3525,24 +3526,111 @@
     a.el.classList.add('gone'); setTimeout(() => a.el.remove(), 900);
   }
 
+  // ===== 止まる場所えらび：メニューにかぶらない・ほかの子と半分以上かさならない =====
+  // すれちがうのはOK。止まる場所を選ぶときだけ、ほかの子の「いる場所・向かっている場所」と比べる
+  // 画面の上での大きさで比べる（スマホの大きさで、メニューと床の重なり方が変わるため）
+  const SPOT_OVERLAP = 0.5;   // 体の箱が、これより多くかさなる場所には止まらない（体の半分は見えているように）
+  function actorBoxes(a) {   // 足もと（el の位置）から見た、体・頭のアイコン・名札の位置（px）
+    const p = a.el.getBoundingClientRect(), rel = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left - p.left, t: r.top - p.top, r: r.right - p.left, b: r.bottom - p.top } : null; };
+    return { body: rel(a.ch), icon: rel(a.el.querySelector('.cMode')), name: rel(a.el.querySelector('.cName')) };
+  }
+  function spotPx(x, y) { const fl = $('coffeeFloor').getBoundingClientRect(); return { x: fl.left + x / 100 * fl.width, y: fl.top + y / 100 * fl.height }; }
+  const boxAt = (b, q) => b && { l: q.x + b.l, t: q.y + b.t, r: q.x + b.r, b: q.y + b.b };
+  const boxHit = (a, b) => a && b ? Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t)) : 0;
+  const boxArea = b => b ? (b.r - b.l) * (b.b - b.t) : 0;
+  function menuBoxes() {   // かぶってはいけない、画面のボタンやメニュー（少し余白をとる）
+    const els = ['modeBar', 'coffeeChip', 'coffeeBack', 'bgmBtn'].map(id => $(id));
+    if ($('coffeeNote').textContent.trim()) els.push($('coffeeNote'));   // お知らせの文字は、出ているときだけ
+    return els.filter(e => e && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden').map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => ({ l: r.left - 6, t: r.top - 6, r: r.right + 6, b: r.bottom + 6 }));
+  }
+  // その場所に止まったときの「困りぐあい」：メニューにかぶる 1000、ほかの子と半分以上かさなる 100＋、名札同士がかさなる 50、名札が体にかくれる 20
+  function spotCost(a, x, y, ctx) {
+    const q = spotPx(x, y), mb = ctx.mine;
+    const body = boxAt(mb.body, q), parts = [body, boxAt(mb.icon, q), boxAt(mb.name, q)];
+    let c = 0;
+    if (parts.some(p => p && ctx.menus.some(m => boxHit(p, m) > 0))) c += 1000;
+    const fl = $('coffeeFloor').getBoundingClientRect();
+    if (q.x < Math.max(0, fl.left) + 4 || q.x > Math.min(innerWidth, fl.right) - 4) c += 1000;   // 画面のはしで切れない
+    ctx.others.forEach(o => {
+      const ob = boxAt(o.box.body, o.q), ov = boxHit(body, ob) / Math.max(1, Math.min(boxArea(body), boxArea(ob)));
+      if (ov > SPOT_OVERLAP) c += 100 + ov * 100; else c += ov * 4;   // 少しのかさなりも、なるべくさける
+      if (boxHit(boxAt(mb.name, q), boxAt(o.box.name, o.q)) > 0) c += 50;   // 名札同士（読めなくなるので、空いていれば少し離れた場所をえらぶ）
+      if (boxHit(boxAt(mb.icon, q), boxAt(o.box.icon, o.q)) > 0) c += 6;    // 頭の上のアイコン同士
+      if (boxHit(boxAt(mb.name, q), ob) > 0 || boxHit(body, boxAt(o.box.name, o.q)) > 0) c += 20;   // 名札が、ほかの子の体にかくれない
+    });
+    return c;
+  }
+  function spotCtx(a) {
+    const others = [];
+    actors.forEach(o => { if (o !== a && o.el.isConnected && !o.el.classList.contains('gone')) others.push({ box: actorBoxes(o), q: spotPx(o.x, o.y) }); });   // o.x / o.y は、向かっている先
+    return { mine: actorBoxes(a), menus: menuBoxes(), others };
+  }
+  // gen：その過ごし方で行きたい場所を1つ出す関数。混んでいるときは、少し広い範囲からも探す
+  function pickSpot(a, gen, wide) {
+    const ctx = spotCtx(a);
+    let best = null;
+    const tryOne = (xy, extra, tier) => { if (!xy) return; const c = spotCost(a, xy[0], xy[1], ctx) + extra; if (!best || c < best.c) best = { xy, c, tier }; };
+    for (let i = 0; i < 24; i++) tryOne(gen(), 0, 0);
+    if (best && best.c >= 50 && wide) for (let i = 0; i < 24; i++) tryOne(wide(), 2, 1);   // いつもの場所では、かさなるか名札が読めない
+    if (best && best.c >= 50) for (let i = 0; i < 32; i++) tryOne([rand(FLOOR.x0, FLOOR.x1), rand(FLOOR.y0, FLOOR.y1)], 4, 2);   // 近くもいっぱいなら、床のどこか（名札が読める場所）
+    return best || { xy: gen(), c: 0, tier: 0 };
+  }
+  // 今いる場所がメニューにかぶっている・ほかの子と半分以上かさなっているか
+  //  かさなっているときは、IDの順で後ろの子だけが動く（両方が動いて、行ったり来たりしないように）
+  function spotBad(a) {
+    const ctx = spotCtx(a), q = spotPx(a.x, a.y), body = boxAt(ctx.mine.body, q);
+    if ([body, boxAt(ctx.mine.icon, q), boxAt(ctx.mine.name, q)].some(p => p && ctx.menus.some(m => boxHit(p, m) > 0))) return true;
+    let bad = false;
+    actors.forEach(o => {
+      if (o === a || bad || o.walking || !o.el.isConnected) return;
+      const obx = actorBoxes(o), oq = spotPx(o.x, o.y), ob = boxAt(obx.body, oq);
+      const heavy = boxHit(body, ob) / Math.max(1, Math.min(boxArea(body), boxArea(ob))) > SPOT_OVERLAP;
+      const names = boxHit(boxAt(ctx.mine.name, q), boxAt(obx.name, oq)) > 0;   // 名札同士がかさなって読めない
+      if ((heavy || names) && String(a.id) > String(o.id)) bad = true;
+    });
+    return bad;
+  }
+  // ほかの人の子：その人の画面では大丈夫でも、自分の画面ではメニューにかかることがある（画面の縦横が違うとき）。見えるところまで上げて表示する
+  function viewY(a, y) {
+    if (onSofaY(y)) return y;
+    const m = $('modeBar').getBoundingClientRect(); if (!m.height) return y;
+    const b = actorBoxes(a), low = Math.max(b.body ? b.body.b : 0, b.name ? b.name.b : 0) + 6;
+    const fl = $('coffeeFloor').getBoundingClientRect(); if (!fl.height) return y;
+    const maxY = (m.top - low - fl.top) / fl.height * 100;
+    return Math.max(FLOOR.y0, Math.min(y, maxY));
+  }
+
   // 自分の動物は、自分のスマホが動かす。歩くたびに、行き先をみんなに知らせる
   function myCoffeeLife() {
     clearTimeout(coffeeWalk);
     if (scene !== 'coffee') return;
     const a = actors.get(myKey); if (!a) return;
-    let wait = rand(3500, 8000), go = null;
+    let wait = rand(3500, 8000), gen = null, wide = null;
     const near = (x0, x1, y0, y1) => a.x >= x0 && a.x <= x1 && a.y >= y0 && a.y <= y1;
+    const cx = v => Math.min(FLOOR.x1, Math.max(FLOOR.x0, v));
+    const floorAny = () => [rand(FLOOR.x0, FLOOR.x1), rand(FLOOR.y0, FLOOR.y1)];
+    const crowded = spotBad(a);   // 今の場所がかさなっている（あとから来た子のほうが、場所をゆずる）
     switch (a.mode) {
-      case 'break': if (Math.random() < 0.55) go = [rand(FLOOR.x0, FLOOR.x1), rand(FLOOR.y0, FLOOR.y1)]; break;      // のんびり歩きまわる
-      case 'work':  if (Math.random() < 0.1) go = [Math.min(FLOOR.x1, Math.max(FLOOR.x0, a.x + rand(-8, 8))), a.y]; wait += 6000; break;   // ほとんど動かない
-      case 'meal':  if (hall === 'family') { if (!near(19, 34, 62.5, 66.5)) go = [rand(20, 33), rand(63, 66)]; break; }   // 家族の部屋：ソファの左の小さなテーブルのそば
-                    if (!near(36, 62, 66, 71)) go = [rand(38, 60), rand(67, 70)]; break;     // テーブルのそば
-      case 'read':  if (!near(22, 32, 68, 78)) go = [rand(23, 30), rand(70, 76)]; break;     // ひじかけ椅子のそば
-      case 'gaze':  if (a.y > 70) go = [Math.min(FLOOR.x1, Math.max(FLOOR.x0, a.x)), rand(67, 69)]; break;   // 窓の近くへ
-      case 'nap':   if (!onSofaY(a.y)) go = sofaSeat(); break;                                // ソファでうたたね
+      case 'break': if (Math.random() < 0.55 || crowded) gen = floorAny; break;      // のんびり歩きまわる
+      case 'work':  if (Math.random() < 0.1 || crowded) { gen = () => [cx(a.x + rand(-8, 8)), crowded ? rand(FLOOR.y0, FLOOR.y1) : a.y]; wide = () => [cx(a.x + rand(-20, 20)), rand(FLOOR.y0, FLOOR.y1)]; } wait += crowded ? 0 : 6000; break;   // ほとんど動かない
+      case 'meal':  if (hall === 'family') { if (!near(19, 34, 62.5, 66.5) || crowded) { gen = () => [rand(20, 33), rand(63, 66)]; wide = () => [rand(17, 42), rand(62, 72)]; } break; }   // 家族の部屋：ソファの左の小さなテーブルのそば
+                    if (!near(36, 62, 66, 71) || crowded) { gen = () => [rand(38, 60), rand(67, 70)]; wide = () => [rand(30, 68), rand(66, 76)]; } break;     // テーブルのそば
+      case 'read':  if (!near(22, 32, 68, 78) || crowded) { gen = () => [rand(23, 30), rand(70, 76)]; wide = () => [rand(22, 40), rand(68, 84)]; } break;     // ひじかけ椅子のそば
+      case 'gaze':  if (a.y > 70 || crowded) { gen = () => [cx(a.x + rand(-6, 6)), rand(67, 69)]; wide = () => [rand(FLOOR.x0, FLOOR.x1), rand(67, 71)]; } break;   // 窓の近くへ
+      case 'nap':   if (!onSofaY(a.y) || crowded) { gen = sofaSeat; wide = () => [rand(FLOOR.x0, FLOOR.x1), rand(67, 70)]; } break;   // ソファでうたたね（ソファがいっぱいなら、ソファの前の床）
+      default:      if (crowded) gen = floorAny;   // イベントの過ごし方など
     }
-    if (a.mode !== 'nap' && onSofaY(a.y)) go = [rand(FLOOR.x0 + 30, FLOOR.x1), rand(FLOOR.y0, FLOOR.y1)];   // 起きたらソファからおりる
-    if (go) { wait += moveTo(a, go[0], go[1]) * 1000; coffeeTrack(); }
+    if (a.mode !== 'nap' && onSofaY(a.y)) { gen = () => [rand(FLOOR.x0 + 30, FLOOR.x1), rand(FLOOR.y0, FLOOR.y1)]; wide = null; }   // 起きたらソファからおりる
+    if (gen) {
+      const best = pickSpot(a, gen, wide || floorAny), go = best.xy;
+      // いつもの場所が混んでいて、近くに止まっている：いつもの場所が空くまでは、そこで待つ（行ったり来たりしない）
+      let parked = a.parked === a.mode && !crowded && best.tier > 0;
+      if (crowded && best.c >= spotCost(a, a.x, a.y, spotCtx(a)) - 1) parked = true;   // もっと良い場所がないときは、動かない（混んでいる部屋で、行ったり来たりしない）
+      if (!parked && (Math.abs(go[0] - a.x) > 0.3 || Math.abs(go[1] - a.y) > 0.3)) {
+        a.parked = best.tier > 0 ? a.mode : null;
+        wait += moveTo(a, go[0], go[1]) * 1000; coffeeTrack();
+      }
+    } else a.parked = null;
     coffeeWalk = setTimeout(myCoffeeLife, wait);
   }
   function coffeePayload() {
@@ -3615,8 +3703,9 @@
     coffeeNo = 1; coffeeSince = Date.now();
     actors.forEach((_, id) => removeActor(id));
     evFix();   // 談話室か家族の部屋かで、過ごし方をそろえてから入る
-    makeActor(myKey, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, (hall === 'family' ? famMyNick() : myNick) || null);
+    const me0 = makeActor(myKey, myAnimal, rand(30, 70), rand(FLOOR.y0 + 4, FLOOR.y1 - 4), true, myMode, (hall === 'family' ? famMyNick() : myNick) || null);
     renderModeBar();
+    { const xy = pickSpot(me0, () => [rand(30, 70), rand(FLOOR.y0 + 2, FLOOR.y1 - 2)]).xy; placeActor(me0, xy[0], xy[1], 0); }   // メニューにかぶらない場所から入る
     note('coffeeNote', '');
     go('coffee');
     coffeeEnter = coffeeLast = Date.now(); tickCoffee();
@@ -3674,12 +3763,12 @@
         here.add(p.id);
         const a = actors.get(p.id);
         const pw = typeof p.who === 'string' ? p.who.slice(0, 12) : null;
-        if (!a) { const b = makeActor(p.id, p.animal, p.x, p.y, false, p.mode, (hall === 'family' ? (p.nick || famNickOf(pw)) : (typeof p.nick === 'string' ? p.nick.slice(0, 10) : '')) || null); b.who = pw; fresh.push(b); }
+        if (!a) { const b = makeActor(p.id, p.animal, p.x, p.y, false, p.mode, (hall === 'family' ? (p.nick || famNickOf(pw)) : (typeof p.nick === 'string' ? p.nick.slice(0, 10) : '')) || null); b.who = pw; b.rx = p.x; b.ry = p.y; const vy = viewY(b, p.y); if (vy !== p.y) placeActor(b, p.x, vy, 0); fresh.push(b); }
         else {
           if (pw) a.who = pw;
           if (hall !== 'family') setActorName(a, typeof p.nick === 'string' ? p.nick.slice(0, 10) : '');   // ニックネームを変えたら、すぐ反映
           if (p.mode && p.mode !== a.mode) setActorMode(a, p.mode, true);
-          if (Math.abs(a.x - p.x) > 0.5 || Math.abs(a.y - p.y) > 0.5) moveTo(a, p.x, p.y);
+          if (Math.abs((a.rx ?? a.x) - p.x) > 0.5 || Math.abs((a.ry ?? a.y) - p.y) > 0.5) { a.rx = p.x; a.ry = p.y; moveTo(a, p.x, viewY(a, p.y)); }
         }
       });
       actors.forEach((_, id) => { if (!here.has(id)) removeActor(id); });

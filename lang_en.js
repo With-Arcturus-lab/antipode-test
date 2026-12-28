@@ -131,6 +131,7 @@ window.I18N = {
 "やめておく": "Not now",
 "夜空に、声を置いてきました": "You left your voice in the night sky",
 "どこからか、誰かが残したこだまが聞こえる": "Somewhere out there, an echo someone left",
+"左右になぞって、光をまんなかへ": "Swipe left or right to bring the light to the center",
 "アプリの中の音源を取り出して、ほかで使うことはできません。": "The audio in this app may not be extracted or used elsewhere.",
 "アカウントを消したいとき": "If you want to delete your account",
 "ユーザーIDと記録を、すべて消します。元には戻せません。": "This deletes your user ID and all your records. It can’t be undone.",

@@ -131,6 +131,7 @@ window.I18N = {
 "やめておく": "Non ora",
 "夜空に、声を置いてきました": "Hai lasciato la tua voce nel cielo notturno",
 "どこからか、誰かが残したこだまが聞こえる": "Da qualche parte, si sente l'eco lasciata da qualcuno",
+"左右になぞって、光をまんなかへ": "Scorri a sinistra o a destra per portare la luce al centro",
 "アプリの中の音源を取り出して、ほかで使うことはできません。": "Non è consentito estrarre i brani dall’app per usarli altrove.",
 "アカウントを消したいとき": "Se vuoi eliminare l’account",
 "ユーザーIDと記録を、すべて消します。元には戻せません。": "Elimina l’ID utente e tutti i dati. Non si può annullare.",

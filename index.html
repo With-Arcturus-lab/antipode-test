@@ -429,6 +429,10 @@
     font-size: calc(13px * var(--stage, 1) + 4px); line-height: 1; padding: 3px 5px; border-radius: 10px; background: rgba(20,12,6,.6); border: 1px solid rgba(255,220,160,.2); }
   .cMode.pop { animation: chirp .45s ease-out; }
   .cActor.mine .youHint { top: calc(157px * -.42 * var(--stage, 1) - 58px); }
+  /* 談話室・家族の部屋のお知らせ：下のメニュー（高さ約57px）の上に出す。重なると読めないので、うすい帯をしく */
+  #coffeeNote { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 86vw; padding: 0;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 57px + 10px); z-index: 6; opacity: 1; }
+  #coffeeNote:not(:empty) { padding: 5px 14px; border-radius: 14px; background: rgba(20,12,6,.6); }
   #modeBar { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 4px;
     padding: 5px; border-radius: 18px; background: rgba(20,12,6,.6); border: 1px solid rgba(255,220,160,.15); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   #modeBar.many button { width: 40px; }   /* イベントの過ごし方が増えたとき：小さいスマホにも収まるように */

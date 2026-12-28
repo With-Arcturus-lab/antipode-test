@@ -3162,19 +3162,19 @@
   }
   function echoDiff() { return !echoState || heading === null ? 0 : ((echoState.b - heading + 540) % 360) - 180; }
   function echoPlay(tok) {
-    if (tok !== echoTok || !echoState) return;
+    if (tok !== echoTok || !echoState || echoState.stage !== 'seek') return;   // 向き合えたあとは、予約されていた声も鳴らさない
     if (!echoAlone()) { echoStop(); return; }
     const diff = echoDiff(), r = diff * Math.PI / 180, front = Math.max(0, Math.cos(r));
     const vol = 0.12 + 0.68 * front * front;   // 向くほど大きく。後ろでも、かすかに聞こえる
     const pan = Math.max(-1, Math.min(1, Math.sin(r)));   // 右にあれば右から
     const who = 'echo:' + echoState.d.voice;    // 声の高さと速さ：こだまごとの数で決める
     animalVoice(echoState.d.animal, vol, pan, who, echoBus());
-    setTimeout(() => { if (tok === echoTok && echoState && echoAlone()) animalVoice(echoState.d.animal, vol * 0.35, pan * 0.6, who, echoBus()); }, 450);   // こだまの返り
+    echoState.backT = setTimeout(() => { if (tok === echoTok && echoState && echoState.stage === 'seek' && echoAlone()) animalVoice(echoState.d.animal, vol * 0.35, pan * 0.6, who, echoBus()); }, 450);   // こだまの返り
     echoState.n++;
     try { const l = $('partnerLight'); l.classList.remove('chirp'); void l.offsetWidth; l.classList.add('chirp'); } catch (_) {}
     if (echoState.stage !== 'seek') return;   // 向き合えたあとは、最後のこだま（echoMet）だけ
     if (Date.now() - echoState.litAt > ECHO_LIFE_MS) { echoFadeOut(tok, 2600); return; }   // 向き合えないまま：静かに消える
-    setTimeout(() => echoPlay(tok), ECHO_GAP_MS);
+    echoState.nextT = setTimeout(() => echoPlay(tok), ECHO_GAP_MS);
   }
   function echoFadeOut(tok, wait) {   // 光が空へふわっと昇って消え、音も止める
     setTimeout(() => {
@@ -3187,6 +3187,8 @@
   // 向き合えた：光がふわっと明るくなって、最後のこだまが正面から聞こえ、そのあと光は消える
   function echoMet(tok) {
     echoState.stage = 'met';
+    clearTimeout(echoState.nextT); clearTimeout(echoState.backT);   // 予約されていた次の声と、その返りを取り消す
+    echoFade();   // いま鳴っている声と響きも、0.25秒で消す（最後のこだまは、新しい通り道で鳴らす）
     $('partnerLight').classList.add('connected');
     if (navigator.vibrate) navigator.vibrate(60);
     setTimeout(() => {

@@ -4620,13 +4620,32 @@
     el.append(sp, bt); el.classList.add('hasHelp'); el._help = kind;
     if (id === 'roomNote') placeRoomNote();
   }
+  let helpOpener = null;   // 手順を開いた「直し方 ›」（閉じたら、そこへフォーカスを戻す）
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('.noteHelp'); if (!b) return;
     const el = b.closest('.note'); if (!el || !el._help) return;
+    helpOpener = b;
     $('helpBody').textContent = el._help === 'loc' ? locHelp() : compassHelp();
     $('helpSheet').classList.remove('hidden'); $('helpClose').focus();
   });
-  $('helpClose').addEventListener('click', () => $('helpSheet').classList.add('hidden'));
+  function closeHelp() {
+    if ($('helpSheet').classList.contains('hidden')) return;
+    $('helpSheet').classList.add('hidden');
+    const o = helpOpener; helpOpener = null;
+    if (o && o.isConnected) o.focus();   // お知らせが消えていたら、戻さない
+  }
+  $('helpClose').addEventListener('click', closeHelp);
+  // 手順を開いているあいだ：Esc で閉じる。Tab / Shift+Tab は手順の画面の中だけを回る
+  document.addEventListener('keydown', e => {
+    const sh = $('helpSheet'); if (sh.classList.contains('hidden')) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeHelp(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...sh.querySelectorAll('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null);
+    if (!f.length) { e.preventDefault(); return; }
+    const i = f.indexOf(document.activeElement);
+    e.preventDefault();
+    f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  }, true);
   // 自室のお知らせ：左下の🐾と右下のメニューボタン、その上に出る名札（使い始めのころの「動物をかえる」「メニュー」）の内側に収める
   //  名札の長さは言語で変わるので、画面の上で測る
   function placeRoomNote() {

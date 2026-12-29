@@ -105,24 +105,29 @@ window.createTravelGuide = function ({
     sheet.querySelector('.sheet').prepend(button(icon('back'), back, 'tg-back', backLabel));
     sheet.querySelector('.xClose').setAttribute('aria-label', closeLabel);
   }
-  // スタンプ帳からも同じ場所へ。未取得の絵柄は表示しない。
+  // スタンプ帳だけは取得済みなら切手から開く。未取得の絵柄は読み込まない。
   function decorateAlbum() {
     album.querySelectorAll('.stamp[data-place-id]').forEach(cell => {
       const place = placesById.get(cell.dataset.placeId);
       if (!place) return;
       const card = cards.get(place.id);
-      const b = button('', () => describe(place), cell.className);
+      const got = cell.classList.contains('got');
+      const flag = cell.querySelector('.f');
+      const b = button('', () => {
+        const date = got && loadStamps()[place.id];
+        if (date) viewStamp(place, date, flag.textContent);
+        else describe(place);
+      }, cell.className);
       b.dataset.placeId = place.id;
       b.append(...cell.childNodes);
-      const got = b.classList.contains('got');
       if (card && got) {
         const art = stampImage(card);
         art.loading = 'lazy';
-        art.addEventListener('error', () => { b.querySelector('.f').hidden = false; });
-        b.querySelector('.f').hidden = true;
+        art.addEventListener('error', () => { flag.hidden = false; });
+        flag.hidden = true;
         b.prepend(art);
       }
-      b.setAttribute('aria-label', place.n + (got ? t('、取得済み', ', collected') : ''));
+      b.setAttribute('aria-label', place.n + (got ? t('、取得済みの切手を見る', ', view collected stamp') : ''));
       cell.replaceWith(b);
     });
   }
@@ -158,6 +163,31 @@ window.createTravelGuide = function ({
     image.addEventListener('error', () => image.remove());
     image.src = card.stamp;
     return image;
+  }
+  function viewStamp(place, date, flag) {
+    const card = cards.get(place.id);
+    const body = node('tg-panel tg-collection');
+    const frame = node('tg-frame');
+    // 専用の絵がない街や画像を読み込めないときも、国旗と取得日を残す。
+    const showFlag = () => {
+      const fallback = paragraph('tg-flag-stamp', flag);
+      fallback.setAttribute('aria-hidden', 'true');
+      frame.replaceChildren(fallback);
+    };
+    if (card) {
+      const image = stampImage(card);
+      image.addEventListener('error', showFlag);
+      frame.append(image);
+    } else showFlag();
+    const name = document.createElement('h3');
+    name.textContent = place.n;
+    const country = document.createElement('small');
+    country.textContent = place.c;
+    name.append(country);
+    body.append(frame, name, paragraph('tg-collected', t('初めて向いた日　','First visit · ') + date));
+    if (card) body.append(fact(card));
+    body.append(button(t('この場所を知る','Explore this place')+icon('next'), () => describe(place), 'tg-primary'));
+    panel(t('旅の切手','Travel stamp'), body);
   }
   function postcard(place, detail) {
     const card = node('tg-post');

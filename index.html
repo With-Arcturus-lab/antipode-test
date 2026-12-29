@@ -886,6 +886,7 @@
   @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translateX(-50%); } }
   #info { opacity: .7; font-variant-numeric: tabular-nums; min-height: 1.4em; }
 </style>
+<link rel="stylesheet" id="travelStyle" href="travel/guide.css?v=1">
 </head>
 <body>
 
@@ -926,7 +927,7 @@
     <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
     <div id="roomStar" class="spot tap" title="星の子" style="left:30%; top:25.5%; width:10%; height:6.5%;"><span class="kidStar">✦</span><span class="sign below starSay">星の声が聞こえる。
 待ってるみたい…</span></div>
-    <div id="globe" class="spot tap" data-hint="globe" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign below"><b>世界を向く</b><small>街の方角を向いて、スタンプを集める</small></span></div>
+    <div id="globe" role="button" tabindex="0" aria-label="世界を向く" class="spot tap" data-hint="globe" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign below"><b>世界を向く</b><small>街の方角を向いて、スタンプを集める</small></span></div>
     <div id="roomMug" class="spot tap" data-hint="coffee" title="談話室" style="left:49%; top:56.5%; width:7.5%; height:4.6%;">
       <svg class="steam" aria-hidden="true" viewBox="0 0 22 38" shape-rendering="crispEdges">
         <path d="M5 37v-4H3v-2H2v-5h2v-2h1v-4H4v-2"/>
@@ -1404,6 +1405,7 @@
   <div id="info"></div>
 </div>
 
+<script src="travel/guide.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* gifuct-js 2.1.2 — GIFを1コマずつ取り出すための小さな部品
@@ -2270,11 +2272,12 @@
   }
   setInterval(tick, 50);
 
+  document.addEventListener('visibilitychange', () => { if (document.hidden) tSince = null; });
   function tickTravel(now) {
-    if (!travel) return;
+    if (!travel || document.hidden || guide?.isOpen()) { tSince = null; return; }
     if (travel.antipode) { pl.style.opacity = 0; tickAntipode(now); return; }
     const mine = me();
-    if (!mine || heading === null) { pl.style.opacity = 0; return; }
+    if (!mine || heading === null) { tSince = null; pl.style.opacity = 0; return; }
     const diff = ((bearing(mine, travel) - heading + 540) % 360) - 180, ad = Math.abs(diff);
     const pm = panoMetrics();
     pl.style.left = Math.max(-20, Math.min(innerWidth + 20, innerWidth / 2 + diff / 360 * pm.w)) + 'px';
@@ -2712,10 +2715,13 @@
 
   // スタンプ（向けた場所）をこのスマホに残す
   function loadStamps() { try { return JSON.parse(localStorage.getItem('antipode-stamps')) || {}; } catch (_) { return {}; } }
+  // 同期の返答とスタンプ取得が前後しても、今のアカウントで取得した日を失わない。
+  const newStamps = new Map();
   function addStamp(id) {
     const st = loadStamps();
     if (st[id]) return false;
     st[id] = dayKey(new Date());
+    newStamps.set(id, st[id]);
     try { localStorage.setItem('antipode-stamps', JSON.stringify(st)); } catch (_) {}
     remote('add_stamp', { place: id, d: st[id] });
     return true;
@@ -2732,6 +2738,29 @@
     return tr('{0}（{1}）', t, diff === 0 ? tr('時差なし') : tr('{0}時間', (diff > 0 ? '+' : '') + diff));
   }
 
+  // 地球儀の閲覧と、現在地・コンパスが必要な「向く」操作を分ける。
+  const travelPermissionError = () => locBlocked() ? 'loc' : compassDenied ? 'compass' : null;
+  let travelExplained = false;
+  async function prepareTravel() {
+    if (travelPermissionError()) return travelPermissionError();
+    travelExplained = true;
+    const compass = askPermsNow();  // iPhoneの許可はユーザー操作の中で開始
+    const locationReady = locReq?.p;
+    await compass;
+    if (travelPermissionError()) return travelPermissionError();
+    if (locationReady && !me()) await Promise.race([locationReady, new Promise(resolve => setTimeout(resolve, 8000))]);
+    return travelPermissionError() || (me() ? null : 'unavailable');
+  }
+  const guide = ($('travelStyle').sheet && window.createTravelGuide?.({
+    lang: LANG, places: CITIES, localTime, loadStamps, openTravel, openStamps,
+    permissionError: travelPermissionError,
+    alreadyAllowed: () => travelExplained && !!me() && !!compassP && !travelPermissionError(),
+    prepare: prepareTravel, enter: enterTravel,
+    returnHome: () => { if (scene === 'travel') go('room'); },
+    help: kind => kind === 'loc' ? tr(locHelp()) :
+      tr(compassHelp()).replace('もう一度ドアを押して', 'もう一度「この場所を向く」を押して')
+  })) || null;
+
   // 場所をえらぶ一覧
   function openTravel() {
     $('travelSearch').value = '';
@@ -2740,7 +2769,7 @@
     $('travelModal').classList.remove('hidden');
   }
   function renderTravelList(q) {
-    const mine = me(), stamps = loadStamps(), html = [];
+    const mine = LANG === 'ja' || LANG === 'en' ? null : me(), stamps = loadStamps(), html = [];
     q = q.trim();
     let last = '';
     CITIES.filter(c => !q || c.n.includes(q) || c.c.includes(q)).forEach(c => {
@@ -2749,38 +2778,66 @@
       html.push(`<button class="trow" data-id="${c.id}"><span class="f">${flag(c.cc)}</span><span class="nm">${c.n}<small>${c.c}</small></span><span class="km">${km}</span><span class="st">${stamps[c.id] ? '📮' : ''}</span></button>`);
     });
     $('travelList').innerHTML = html.join('') || '<p class="sub" style="text-align:center">見つかりませんでした</p>';
-    $('travelList').querySelectorAll('.trow').forEach(b => b.addEventListener('click', () => startTravel(CITIES.find(c => c.id === b.dataset.id))));
+    $('travelList').querySelectorAll('.trow').forEach(b => b.addEventListener('click', () => {
+      const place = CITIES.find(c => c.id === b.dataset.id);
+      if (guide) guide.describe(place);
+      else startTravel(place);
+    }));
   }
   $('travelSearch').addEventListener('input', e => renderTravelList(e.target.value));
-  $('globe').addEventListener('click', async () => { lastTouch = Date.now(); if (!await needWorld()) return; openTravel(); });
-  $('closeTravel').addEventListener('click', () => $('travelModal').classList.add('hidden'));
-  $('travelModal').addEventListener('click', e => { if (e.target.id === 'travelModal') $('travelModal').classList.add('hidden'); });
-  $('pickAntipode').addEventListener('click', () => startTravel({ antipode: true }));
-  $('tiChange').addEventListener('click', openTravel);
+  $('globe').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) $('globe').click(); }
+  });
+  $('globe').addEventListener('click', async () => {
+    lastTouch = Date.now();
+    if (guide) { guide.today(); return; }
+    // 紹介用ファイルが読めなくても、日英の閲覧だけで端末の許可を求めない。
+    if (LANG === 'ja' || LANG === 'en' || await needWorld()) openTravel();
+  });
+  $('closeTravel').addEventListener('click', () => guide ? guide.close() : $('travelModal').classList.add('hidden'));
+  $('travelModal').addEventListener('click', e => { if (!guide && e.target.id === 'travelModal') $('travelModal').classList.add('hidden'); });
+  $('pickAntipode').addEventListener('click', () => guide ? guide.other() : startTravel({ antipode: true }));
+  $('tiChange').addEventListener('click', () => guide ? guide.showList() : openTravel());
 
-  // スタンプ帳
+  // スタンプ帳。同期後は描き直すだけで、もう一度同期しない。
   function openStamps() {
-    pullRecords().then(ok => { if (ok && !$('stampModal').classList.contains('hidden')) { $('stampModal').classList.add('hidden'); openStamps(); } });
+    renderStamps();
+    $('stampModal').classList.remove('hidden');
+    pullRecords().then(ok => {
+      if (!ok || $('stampModal').classList.contains('hidden')) return;
+      const focused = [...$('stampGrid').children].indexOf(document.activeElement);
+      renderStamps();
+      if (focused >= 0) $('stampGrid').children[focused]?.focus({ preventScroll:true });
+    });
+  }
+  function renderStamps() {
     const st = loadStamps(), got = stampTotal();
     const countries = new Set(CITIES.filter(c => st[c.id]).map(c => c.cc));
     $('stampSummary').textContent = tr('{0} / {1} の場所、{2} の国と地域を向きました', got, CITIES.length, countries.size);
     const html = [`<div class="stamp special${st.antipode ? ' got' : ''}"><span class="f">🌏</span><span>${tr('地球の裏側')}${st.antipode ? `（${st.antipode.slice(5).replace('-', '/')}）` : ''}</span></div>`];
     CITIES.forEach(c => html.push(`<div class="stamp${st[c.id] ? ' got' : ''}"><span class="f">${flag(c.cc)}</span><span>${c.n}</span></div>`));
     $('stampGrid').innerHTML = html.join('');
-    $('stampModal').classList.remove('hidden');
+    guide?.decorateAlbum();
   }
-  $('openStamps').addEventListener('click', openStamps);
-  $('closeStamps').addEventListener('click', () => $('stampModal').classList.add('hidden'));
-  $('stampModal').addEventListener('click', e => { if (e.target.id === 'stampModal') $('stampModal').classList.add('hidden'); });
+  $('openStamps').addEventListener('click', () => guide ? guide.showAlbum() : openStamps());
+  $('closeStamps').addEventListener('click', () => guide ? guide.close() : $('stampModal').classList.add('hidden'));
+  $('stampModal').addEventListener('click', e => { if (!guide && e.target.id === 'stampModal') $('stampModal').classList.add('hidden'); });
 
   // 丘に出て、その場所を向く
   async function startTravel(place) {
+    if ((LANG === 'ja' || LANG === 'en') && !await needWorld()) return;
     $('travelModal').classList.add('hidden');
     await askCompass();
     if (compassDenied) { goOutside(); return; }
     let mine = me();
     if (!mine && locReq) { await Promise.race([locReq.p, new Promise(r => setTimeout(r, 8000))]); mine = me(); }   // 位置がまだ届いていなければ、少し待つ
     if (!mine) { toast('位置情報がわからないので、方角が計算できません。位置情報の設定を確認してね'); return; }
+    enterTravel(place);
+  }
+  function enterTravel(place) {
+    const mine = me();
+    if (!mine) return;
+    if (guide) note('roomNote', '');
     if (place.antipode) {
       // 地球の裏側＝自分の真下を、地球をつきぬけた先
       const a = { lat: -mine.lat, lon: mine.lon > 0 ? mine.lon - 180 : mine.lon + 180 };
@@ -2792,6 +2849,7 @@
     renderTravelInfo();
     pl.classList.add('gold');
     go('travel');
+    if (guide) $('tiChange').focus({preventScroll:true});
   }
   function renderTravelInfo() {
     const mine = me(), t = travel;
@@ -2819,7 +2877,9 @@
     chime();
     if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
     const id = travel.antipode ? 'antipode' : travel.id;
-    if (addStamp(id)) toast(tr('{0} のスタンプをもらったよ', travel.antipode ? '🌏 ' + tr('地球の裏側') : flag(travel.cc) + ' ' + travel.n), 3500);
+    const first = addStamp(id);
+    if (guide?.isLisbon(travel)) guide.celebrate(first);
+    else if (first) toast(tr('{0} のスタンプをもらったよ', travel.antipode ? '🌏 ' + tr('地球の裏側') : flag(travel.cc) + ' ' + travel.n), 3500);
     $('tiHint').textContent = travel.antipode ? '今、地球をつきぬけて、反対側を向いています' : tr('今、{0}のほうを向いています', travel.n);
   }
   // 地球の裏側：スマホが水平に近いほど、足もとから光がのぼる
@@ -2831,7 +2891,7 @@
     else { tSince = null; if (tFired) { if (tLost === null) tLost = now; if (now - tLost > GRACE_MS) { tFired = false; tLost = null; renderTravelInfo(); } } }
   }
   $('scene-find').addEventListener('click', e => {
-    if (scene === 'travel' && travel && travel.antipode && !gotEvent && !tFired && !e.target.closest('button, input')) travelFire();
+    if (scene === 'travel' && !guide?.isOpen() && travel && travel.antipode && !gotEvent && !tFired && !e.target.closest('button, input')) travelFire();
   });
   // 1分ごとに、現地の時刻を更新
   setInterval(() => { if (scene === 'travel' && travel && !travel.antipode) $('tiTime').textContent = localTime(travel.tz); }, 30000);
@@ -5000,6 +5060,10 @@
       Object.entries(pendingCoffee).forEach(([k, v]) => { t.coffeeModes[k] = (Number(t.coffeeModes[k]) || 0) + v; t.coffee += v; });
       const stamps = {};
       st.data.forEach(r => stamps[r.place_id] = r.first_day);
+      newStamps.forEach((day, id) => {
+        if (stamps[id]) newStamps.delete(id);
+        else stamps[id] = day;
+      });
       localStorage.setItem('antipode-history', JSON.stringify(h));
       localStorage.setItem('antipode-stamps', JSON.stringify(stamps));
       renderCounter(false);
@@ -5025,6 +5089,7 @@
 
   // 記録・アカウントの手がかりを、この端末から消す（動物やモードの好みは残す）
   function clearLocalAccount() {
+    newStamps.clear();
     ['antipode-account', 'antipode-history', 'antipode-stamps', 'antipode-imported', 'antipode-secret-shown', 'antipode-id', 'antipode-stats', 'antipode-nick', 'antipode-nick-asked']
       .forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
   }

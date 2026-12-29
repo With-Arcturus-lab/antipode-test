@@ -1405,7 +1405,8 @@
   <div id="info"></div>
 </div>
 
-<script src="travel/guide.js?v=1"></script>
+<script src="travel/catalog.js?v=1"></script>
+<script src="travel/guide.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* gifuct-js 2.1.2 — GIFを1コマずつ取り出すための小さな部品
@@ -2815,7 +2816,7 @@
     const countries = new Set(CITIES.filter(c => st[c.id]).map(c => c.cc));
     $('stampSummary').textContent = tr('{0} / {1} の場所、{2} の国と地域を向きました', got, CITIES.length, countries.size);
     const html = [`<div class="stamp special${st.antipode ? ' got' : ''}"><span class="f">🌏</span><span>${tr('地球の裏側')}${st.antipode ? `（${st.antipode.slice(5).replace('-', '/')}）` : ''}</span></div>`];
-    CITIES.forEach(c => html.push(`<div class="stamp${st[c.id] ? ' got' : ''}"><span class="f">${flag(c.cc)}</span><span>${c.n}</span></div>`));
+    CITIES.forEach(c => html.push(`<div data-place-id="${c.id}" class="stamp${st[c.id] ? ' got' : ''}"><span class="f">${flag(c.cc)}</span><span>${c.n}</span></div>`));
     $('stampGrid').innerHTML = html.join('');
     guide?.decorateAlbum();
   }
@@ -2878,7 +2879,7 @@
     if (navigator.vibrate) navigator.vibrate([80, 60, 160]);
     const id = travel.antipode ? 'antipode' : travel.id;
     const first = addStamp(id);
-    if (guide?.isLisbon(travel)) guide.celebrate(first);
+    if (guide?.hasCard(travel)) guide.celebrate(travel, first);
     else if (first) toast(tr('{0} のスタンプをもらったよ', travel.antipode ? '🌏 ' + tr('地球の裏側') : flag(travel.cc) + ' ' + travel.n), 3500);
     $('tiHint').textContent = travel.antipode ? '今、地球をつきぬけて、反対側を向いています' : tr('今、{0}のほうを向いています', travel.n);
   }

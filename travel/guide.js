@@ -1,10 +1,12 @@
-// 「世界を向く」リスボン先行版。権限とスタンプの書き込みはアプリ本体に任せる。
+// 紹介カードの表示と画面遷移。位置情報・コンパス・記録はアプリ本体が扱う。
 window.createTravelGuide = function ({
   lang, places, localTime, loadStamps, openTravel, openStamps,
   permissionError, alreadyAllowed, prepare, enter, returnHome, help
 }) {
-  const lisbon = places.find(p => p.id === 'PT-リスボン');
-  if (!lisbon || !['ja', 'en'].includes(lang) || !window.HTMLDialogElement) return null;
+  const catalog = window.TravelCatalog;
+  if (!catalog || !['ja', 'en'].includes(lang) || !window.HTMLDialogElement) return null;
+  const placesById = new Map(places.map(place => [place.id, place]));
+  let cards = new Map();
   const t = (ja, en) => lang === 'ja' ? ja : en;
   const byId = id => document.getElementById(id);
   const root = document.createElement('dialog');
@@ -20,8 +22,6 @@ window.createTravelGuide = function ({
   const todayLabel = t('世界を向く', 'Face the world');
   const albumLabel = t('スタンプ帳', 'Stamp book');
   const introLabel = t('場所を知る', 'Explore this place');
-  const discovery = t('リスボンの家々の壁を彩る飾りタイルには、「アズレージョ」という名前があります。',
-    'The decorative tiles that brighten the walls of Lisbon’s houses are called azulejos.');
   const icons = {
     back: '<path d="m15 5-7 7 7 7"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>',
     next: '<path d="m9 5 7 7-7 7"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -44,6 +44,12 @@ window.createTravelGuide = function ({
     const el = document.createElement('div');
     el.className = cls;
     el.innerHTML = html;
+    return el;
+  }
+  // JSONから受け取る原稿はHTMLとして解釈しない。
+  function paragraph(cls, text) {
+    const el = node(cls);
+    el.textContent = text;
     return el;
   }
   function updateClock() {
@@ -101,25 +107,30 @@ window.createTravelGuide = function ({
   }
   // スタンプ帳からも同じ場所へ。未取得の絵柄は表示しない。
   function decorateAlbum() {
-    album.querySelectorAll('.stamp:not(.special)').forEach((cell, i) => {
-      const place = places[i];
+    album.querySelectorAll('.stamp[data-place-id]').forEach(cell => {
+      const place = placesById.get(cell.dataset.placeId);
+      if (!place) return;
+      const card = cards.get(place.id);
       const b = button('', () => describe(place), cell.className);
+      b.dataset.placeId = place.id;
       b.append(...cell.childNodes);
-      if (place === lisbon && b.classList.contains('got')) {
-        const art = stampImage();
+      const got = b.classList.contains('got');
+      if (card && got) {
+        const art = stampImage(card);
+        art.loading = 'lazy';
         art.addEventListener('error', () => { b.querySelector('.f').hidden = false; });
         b.querySelector('.f').hidden = true;
         b.prepend(art);
       }
-      b.setAttribute('aria-label', place.n + (b.classList.contains('got') ? t('、取得済み', ', collected') : ''));
+      b.setAttribute('aria-label', place.n + (got ? t('、取得済み', ', collected') : ''));
       cell.replaceWith(b);
     });
   }
-  function showAlbum() {
+  function showAlbum(focusId) {
     openStamps();
     push(album, albumLabel);
-    if (screens[screens.length - 2]?.el.querySelector('.tg-result')) {
-      const stamp = album.querySelector('.tg-stamp')?.closest('button');
+    if (focusId) {
+      const stamp = Array.from(album.querySelectorAll('button[data-place-id]')).find(b => b.dataset.placeId === focusId);
       stamp?.scrollIntoView({block:'center'});
       stamp?.focus({preventScroll:true});
     }
@@ -140,21 +151,22 @@ window.createTravelGuide = function ({
     screen.append(bar, center);
     push(screen, title, place);
   }
-  function stampImage() {
+  function stampImage(card) {
     const image = new Image();
     image.className = 'tg-stamp';
-    image.alt = t('リスボンの黄色い路面電車の切手', 'Lisbon’s yellow tram stamp');
+    image.alt = card.copy.stampAlt;
     image.addEventListener('error', () => image.remove());
-    image.src = 'travel/lisbon-stamp.webp';
+    image.src = card.stamp;
     return image;
   }
   function postcard(place, detail) {
     const card = node('tg-post');
-    if (place === lisbon) {
+    const entry = cards.get(place.id);
+    if (entry) {
       const image = new Image(358,165);
-      image.alt = t('坂道を走る黄色い路面電車と街の灯り', 'A yellow tram on a hillside among the city lights');
+      image.alt = entry.copy.illustrationAlt;
       image.addEventListener('error', () => image.remove());
-      image.src = 'travel/lisbon.png';
+      image.src = entry.illustration;
       card.append(image);
     }
     const caption = node('tg-caption', '<h3><span></span><small></small></h3><div class="tg-clock">'+icon('clock') + t('現地時刻','Local time') + '<time></time></div>');
@@ -166,30 +178,67 @@ window.createTravelGuide = function ({
       state.textContent = date ? t('✓ 初めて向いた日　', '✓ First visit · ') + date : t('スタンプはまだありません', 'No stamp yet');
       caption.append(state);
     } else {
-      caption.append(node('tg-teaser', t('坂の街を走る、黄色い路面電車。窓の外にはどんな景色が見えるかな。', 'A yellow tram rolls up the hill. What can you see through its windows?')));
+      caption.append(paragraph('tg-teaser', entry.copy.teaser));
     }
     card.append(caption);
     return card;
   }
-  function today() {
+
+  // 地球儀を開くまで紹介データを読まない。閉じたあとに届いた通信で再表示しない。
+  async function today() {
+    if (root.open) return;
+    if (!cards.size) {
+      const loading = paragraph('tg-panel tg-check', t('旅先を読み込んでいます…','Loading your destination…'));
+      loading.setAttribute('role', 'status');
+      panel(todayLabel, loading);
+      const pending = top();
+      const loaded = await catalog.load(places, lang);
+      if (top() !== pending) return;
+      removeTop();
+      cards = loaded;
+    }
+    let storage;
+    try { storage = window.localStorage; } catch {}
+    const selected = catalog.pick(cards, new Date(), storage);
+    if (!selected) { showList(); return; }
+    const {place} = selected;
     const body = node('tg-panel', '<h3 class="tg-kicker">✦　'+t('今日のおすすめ先','Today’s pick')+'　✦</h3>');
-    body.append(postcard(lisbon, false), button(introLabel+icon('next'), () => describe(lisbon), 'tg-primary'));
+    body.append(postcard(place, false), button(introLabel+icon('next'), () => describe(place), 'tg-primary'));
     const footer = node('tg-footer'), menu = node('tg-menu');
-    menu.append(button(icon('search')+t('場所を探す','Find a place'), showList), button(icon('book')+albumLabel, showAlbum));
+    menu.append(button(icon('search')+t('場所を探す','Find a place'), showList), button(icon('book')+albumLabel, () => showAlbum()));
     footer.append(menu, button(t('地球の裏側を向く','Face the other side of Earth')+icon('next'), () => confirm(otherSide), 'tg-quiet'));
-    panel(todayLabel, body, lisbon, footer);
+    panel(todayLabel, body, place, footer);
   }
-  function fact() {
-    return node('tg-fact', '<h4>✦　'+t('小さな発見','A little discovery')+'</h4>'+discovery);
+  function fact(card) {
+    const box = node('tg-fact', '<h4>✦　'+t('小さな発見','A little discovery')+'</h4>');
+    box.append(card.copy.discovery);
+    return box;
+  }
+  function sources(card) {
+    const row = node('tg-sources');
+    const title = document.createElement('span');
+    title.textContent = t('出典　','Source · ') + card.copy.credit;
+    row.append(title);
+    for (const {url, label} of card.links) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = label;
+      row.append(a);
+    }
+    return row;
   }
   function describe(place) {
     const body = node('tg-panel tg-detail');
     body.append(postcard(place, true));
-    if (place === lisbon) {
-      body.append(node('tg-story', '<h4>'+t('リスボンからの絵はがき','A postcard from Lisbon')+'</h4>'+t(
-        'リスボンの坂道を、黄色い28番の路面電車がのぼっていきます。窓の外には、タイルで飾られた家が一軒、また一軒。次の角を曲がったら、どんな模様に出会えるかな。',
-        'A little yellow tram climbs a hill in Lisbon. It’s the number 28. Through the window, one tiled house slips past, then another. I wonder what pattern we’ll see around the next bend.')),
-        fact(), node('tg-sources', '<span>'+t('出典　','Source · ')+'Visit Lisboa</span><a target="_blank" rel="noopener noreferrer" href="https://www.visitlisboa.com/en/places/no-28-tram">'+t('28番の電車','Tram 28')+'</a><a target="_blank" rel="noopener noreferrer" href="https://www.visitlisboa.com/en/places/lisbon-s-azulejos">'+t('タイル','Tiles')+'</a>'));
+    const card = cards.get(place.id);
+    if (card) {
+      const story = node('tg-story');
+      const title = document.createElement('h4');
+      title.textContent = t(place.n+'からの絵はがき', 'A postcard from '+place.n);
+      story.append(title, card.copy.postcard);
+      body.append(story, fact(card), sources(card));
     }
     body.append(button(icon('compass')+t('この場所を向く','Face this place'), () => confirm(place), 'tg-primary'),
       node('tg-hint',t('ここから先で位置情報とコンパスを使います','The next step uses your location and compass.')));
@@ -239,15 +288,19 @@ window.createTravelGuide = function ({
     body.append(button(place.antipode ? backLabel : t('紹介に戻る','Back to the place'), back, blocked ? 'tg-primary' : 'tg-quiet'));
     panel(todayLabel, body);
   }
-  function celebrate(first) {
+  function celebrate(place, first) {
+    const card = cards.get(place.id);
     const body = node('tg-panel tg-check', '<h4>'+t('旅のスタンプ','Travel stamp')+'</h4>');
-    body.append(stampImage(), node('tg-result', first ? t('リスボンのスタンプを<br>もらったよ','You got the Lisbon stamp!') :
-      t('また、リスボンを向けたね','You faced Lisbon again!')), fact(),
-      button(albumLabel+icon('next'), showAlbum, 'tg-primary'), button(closeLabel, close, 'tg-quiet'));
+    const result = node('tg-result');
+    if (first && lang === 'ja') result.append(place.n+'のスタンプを', document.createElement('br'), 'もらったよ');
+    else result.textContent = first ? 'You got the '+place.n+' stamp!' :
+      t('また、'+place.n+'を向けたね', 'You faced '+place.n+' again!');
+    body.append(stampImage(card), result, fact(card),
+      button(albumLabel+icon('next'), () => showAlbum(place.id), 'tg-primary'), button(closeLabel, close, 'tg-quiet'));
     panel(todayLabel, body);
   }
   setInterval(updateClock, 15000);
   return { today, describe, showList, showAlbum, decorateAlbum, close, celebrate,
-    other: () => confirm(otherSide), isLisbon: place => place === lisbon,
+    other: () => confirm(otherSide), hasCard: place => cards.has(place.id),
     isOpen: () => root.open };
 };

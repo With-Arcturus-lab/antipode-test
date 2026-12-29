@@ -1,0 +1,12 @@
+[
+  {
+    "id": "PT-リスボン",
+    "ready": true,
+    "illustration": "illustrations/lisbon.png",
+    "stamp": "stamps/lisbon-stamp.webp",
+    "sources": {
+      "tram": "https://www.visitlisboa.com/en/places/no-28-tram",
+      "tiles": "https://www.visitlisboa.com/en/places/lisbon-s-azulejos"
+    }
+  }
+]

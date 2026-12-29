@@ -2,11 +2,30 @@
   {
     "id": "PT-リスボン",
     "ready": true,
-    "illustration": "illustrations/lisbon.png",
-    "stamp": "stamps/lisbon-stamp.webp",
+    "illustration": "illustrations/lisbon-momonga.png",
+    "stamp": "stamps/lisbon-momonga-stamp.webp",
     "sources": {
       "tram": "https://www.visitlisboa.com/en/places/no-28-tram",
       "tiles": "https://www.visitlisboa.com/en/places/lisbon-s-azulejos"
+    }
+  },
+  {
+    "id": "FR-パリ",
+    "ready": true,
+    "illustration": "illustrations/paris-yamane.png",
+    "stamp": "stamps/paris-yamane-stamp.webp",
+    "sources": {
+      "books": "https://www.paris.fr/pages/les-bouquinistes-et-paris-histoire-d-amour-en-majuscules-7886"
+    }
+  },
+  {
+    "id": "GB-エディンバラ",
+    "ready": true,
+    "illustration": "illustrations/edinburgh-usagi.png",
+    "stamp": "stamps/edinburgh-stamp.webp",
+    "sources": {
+      "castle": "https://www.edinburghcastle.scot/the-castle/history/",
+      "gun": "https://www.edinburghcastle.scot/see-and-do/highlights/one-oclock-gun/"
     }
   }
 ]

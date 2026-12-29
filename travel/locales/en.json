@@ -3,9 +3,35 @@
     "teaser": "A yellow tram rolls up the hill. What can you see through its windows?",
     "postcard": "A little yellow tram climbs a hill in Lisbon. It’s the number 28. Through the window, one tiled house slips past, then another. I wonder what pattern we’ll see around the next bend.",
     "discovery": "The decorative tiles that brighten the walls of Lisbon’s houses are called azulejos.",
-    "illustrationAlt": "A yellow tram on a hillside among the city lights",
-    "stampAlt": "Lisbon’s yellow tram stamp",
+    "illustrationAlt": "A Japanese flying squirrel on a low wall points a camera at a yellow tram climbing a Lisbon hill at night.",
+    "stampAlt": "A Lisbon stamp showing the yellow no. 28 tram and a Japanese flying squirrel with a camera.",
     "credit": "Visit Lisboa",
-    "links": { "tram": "Tram 28", "tiles": "Tiles" }
+    "links": {
+      "tram": "Tram 28",
+      "tiles": "Tiles"
+    }
+  },
+  "FR-パリ": {
+    "teaser": "One morning on the Seine, a green box turns into a bookshop.",
+    "postcard": "A green box on the bank of the Seine flips open. In front of a row of red and blue spines, an old book lies open. A breeze off the river turns the page just before I do.",
+    "discovery": "To keep the view of the Seine clear, Paris set a height limit for the booksellers’ boxes of 2.1 metres above the ground with the lid open.",
+    "illustrationAlt": "A smiling Japanese dormouse sits on books in a green bookstall by the Seine, holding up a postcard in the spring sunshine.",
+    "stampAlt": "A Paris stamp with a dormouse showing a postcard at a riverside bookstall and Notre-Dame in the distance.",
+    "credit": "Ville de Paris",
+    "links": {
+      "books": "Booksellers on the Seine"
+    }
+  },
+  "GB-エディンバラ": {
+    "teaser": "In Edinburgh, you can hear one o’clock coming from the castle on the rock.",
+    "postcard": "From the green bench I hear a rustle overhead, then another at my feet. At one o’clock, a great boom rolls down from Edinburgh Castle on its rock. A breath later, I can hear the leaves again.",
+    "discovery": "Ships in the Firth of Forth once used the sound of Edinburgh Castle’s One o’Clock Gun to set their clocks.",
+    "illustrationAlt": "Below Edinburgh Castle in autumn, a round, smiling Japanese hare holds a camera on a green bench.",
+    "stampAlt": "An Edinburgh stamp with the castle on its rocky hill against a lilac sky",
+    "credit": "Edinburgh Castle",
+    "links": {
+      "castle": "Castle history",
+      "gun": "One o’Clock Gun"
+    }
   }
 }

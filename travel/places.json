@@ -27,5 +27,15 @@
       "castle": "https://www.edinburghcastle.scot/the-castle/history/",
       "gun": "https://www.edinburghcastle.scot/see-and-do/highlights/one-oclock-gun/"
     }
+  },
+  {
+    "id": "GB-ロンドン",
+    "ready": true,
+    "illustration": "illustrations/london-shimaenaga.png",
+    "stamp": "stamps/london-shimaenaga-stamp.webp",
+    "sources": {
+      "clock": "https://www.parliament.uk/about/living-heritage/building/palace/architecture/palacestructure/towers-of-parliament/",
+      "bus": "https://www.visitlondon.com/traveller-information/getting-around-london/london-bus"
+    }
   }
 ]

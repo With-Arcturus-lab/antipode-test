@@ -1,12 +1,13 @@
 # 「世界を向く」絵はがきと切手の制作記録
 
-テスト版で使用している3都市の6点を収録しています。制作日はキャラクター入りの版を作った日（日本時間）です。指示文は制作時の英語の原文を掲載しています。
+テスト版で使用している4都市の8点を収録しています。制作日はキャラクター入りの版を作った日（日本時間）です。指示文は制作時の英語の原文を掲載しています。
 
 | 旅先 | 絵はがき | 切手 |
 | --- | --- | --- |
 | リスボン | [絵はがき](illustrations/lisbon-momonga.png) | [切手](stamps/lisbon-momonga-stamp.webp) |
 | パリ | [絵はがき](illustrations/paris-yamane.png) | [切手](stamps/paris-yamane-stamp.webp) |
 | エディンバラ | [絵はがき](illustrations/edinburgh-usagi.png) | [切手](stamps/edinburgh-stamp.webp) |
+| ロンドン | [絵はがき](illustrations/london-shimaenaga.png) | [切手](stamps/london-shimaenaga-stamp.webp) |
 
 ## リスボン
 
@@ -103,3 +104,36 @@
 > Keep the original sunlit buildings, castle on rocky crag, cloud shapes in lilac and peach, and burnt orange autumn foliage. In the LOWER RIGHT foreground of the illustration add just ONE round Japanese hare like the one in image 2, very close to the lens as if it is taking this picture itself. It pops up from behind the gold line above the nameplate, occupying about a third of the stamp's width. Cute slightly off-centre pose with a small tilt toward the left, both long ears fully in the frame; one little round paw held near cheek in joyful greeting, the other reaching toward the lens at the bottom right corner in foreshortened selfie perspective. No visible camera or phone as we see from the selfie camera's viewpoint. Keep the castle silhouette clear. Make this feel like an unposed happy souvenir photo. A few original autumn leaves visible below. No other figures.
 > Match the exact soft, lovable simplicity of the animal from image 2. Head and body form ONE round dusty mushroom pink fluffy ball with two chunky long ears with pink insides. Tiny pair of close together black smiling upward chevron eyes ^ ^. NO mouth, nose, muzzle, whiskers or eyebrows. Cream fur patch on tummy. Tiny round mitten paws, no fingers or long arms, no accessories. Integrate its stepped dark contours and shading into the same chunky 16-bit pixel art.
 > Keep ALL of the stamp's original graphic design intact, flat and straight-on with square proportions, perfectly even cream paper teeth, dark navy pixel outlines around all four sides, gold inner border, original navy title band at bottom with the exact nine capital letters "EDINBURGH" in cream pixel lettering centered between two gold four-point stars. Keep all illustration inside its gold frame. No other words, postmark, values, logos, panels, shadows or decoration. Whole square with every edge visible and a narrow transparent safety margin on four sides. True transparency around the paper and within the notches, no opaque background or checkerboard.
+
+## ロンドン
+
+### ロンドンの絵はがき
+
+- 画像　[illustrations/london-shimaenaga.png](illustrations/london-shimaenaga.png)
+- 制作日　2026-12-30（日本時間）
+- 使用ツール　Codex 内蔵の画像生成ツール（image_gen）、Node.js の sharp（縮小・書き出し）
+- 書き出し　358 × 165 px、PNG
+
+元のロンドンの風景画と、キャラクターの四方向の原画にあるシマエナガの後ろ姿を参照しました。川沿いの石の上に、羽を広げてテムズ川を眺めるシマエナガを描き加えました。
+
+**画像の生成指示文（原文）**
+
+> Precise-object-edit, a very small local change to our original Antipode postcard. Image 1 is the exact FULL-WIDTH London postcard to edit. Image 2 is the original rear-view sprite of our fluffy white Japanese long-tailed tit.
+> Place just ONE little bird from image 2, BACK TURNED TO US, perched on the nearest stone parapet along the riverside footpath. Seat it on the bare stone ledge in the gap between the pink flowers and the bench, directly beneath the clock tower, with its feet touching the golden top edge of the wall about 42% from left and 83% down. It gazes across the Thames toward the sparkling water and clock tower, like a little traveler sharing our view. It's a small delightful discovery within the landscape: about 5% of the full canvas width. Keep the identical plump single snowy cream-white fluffy round silhouette, warm light catching its top, two tiny chestnut wings with dark ends, tiny charcoal tail in center and feet, no ears. Show joy through the pose: tip the head a bit, its two tiny wings lifted slightly out to the sides with delight. No visible face, no eyes on the back, no human details, no accessories. Add a little contact shadow on the ledge. Match the exact stepped pixels, outline and limited warm shading of the existing 16-bit pixel art, no smooth rendering.
+> Preserve EVERYTHING ELSE as closely as possible, same wide horizontal 2.17:1 framing, same clock tower, glowing skyline, river reflections, same distant small red double-decker with EMPTY lit windows, same bridge, sky, tree, flowers, lamp, empty bench and wet paving. No zoom, no crop, no characters inside the bus, no other animals or people, no logos, no text, no hearts, no symbols, no frames or overlays.
+
+### ロンドンの切手
+
+- 画像　[stamps/london-shimaenaga-stamp.webp](stamps/london-shimaenaga-stamp.webp)
+- 制作日　2026-12-30（日本時間）
+- 使用ツール　Codex 内蔵の画像生成ツール（image_gen）、Node.js の sharp（縮小・書き出し）
+- 書き出し　512 × 512 px、透過 WebP
+
+元のロンドンの切手と、カメラを持ったシマエナガの原画（02_shimaenaga/03_camera.png）を参照しました。赤いバスと時計塔を背景に、右下でシマエナガがカメラを構えています。
+
+**画像の生成指示文（原文）**
+
+> Precise-object-edit. Image 1 is the exact existing Antipode LONDON square stamp to edit. Image 2 is the character reference, our cheerful little white Japanese long-tailed tit holding a camera. Return ONE transparent square pixel-art postage stamp. Preserve the exact visual design of image 1. Change only the lower right part of the illustrated scene to add the character from image 2.
+> In the near foreground, in the lower right corner inside the picture window beneath the clock tower, place ONE smiling bird, facing us and cradling its tiny vintage brown camera, just like image 2. A charming vacation photo moment. Let the bird fill about 25% of the full canvas width. Its face and camera should be clear at small size. The very bottom of its fluffy body can be cropped by the existing horizontal gold rule above the name band, a close foreground portrait safely in front of the scene. Keep the whole character INSIDE the picture area. Do not cover the bus front, tower, clock or lettering. Keep the bus windows empty.
+> Match the supplied sprite faithfully: one single plump round snow-white silhouette with no neck, no ears, tiny dark triangular beak, simple joyful closed eyes like two short upward arcs, chestnut wings with darker tips holding the camera. Tiny stepped cream and peach highlights from street lights, crisp square pixel clusters and warm brown pixel outline. Keep it simple. No extra limbs, no clothing, no text on the camera, no other characters.
+> Retain the large scarlet double-decker, two round glowing headlamps, streetlamp, wet reflections, Thames, illuminated clock tower, indigo sky and stars. Preserve the original bold 16-bit pixel art. Retain the exact full square stamp outline perfectly straight and front-on, cream paper with regular stepped perforations on all four edges, navy outlines, fine gold border, and the bottom navy name band reading exactly "LONDON" in widely spaced uppercase cream pixel letters with a gold four-point star on each side. All four corners visible, equal narrow transparent margins. True transparent alpha outside and in the notches only, solid opaque artwork inside. No tilt, shadow, mockup, background, watermark, extra lettering or numbers.

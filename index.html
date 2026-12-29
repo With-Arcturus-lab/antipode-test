@@ -3533,7 +3533,7 @@
   // ===== 止まる場所えらび：メニューにかぶらない・ほかの子と半分以上かさならない =====
   // すれちがうのはOK。止まる場所を選ぶときだけ、ほかの子の「いる場所・向かっている場所」と比べる
   // 画面の上での大きさで比べる（スマホの大きさで、メニューと床の重なり方が変わるため）
-  const SPOT_OVERLAP = 0.5;   // 体の箱が、これより多くかさなる場所には止まらない（体の半分は見えているように）
+  const SPOT_OVERLAP = 0.34;   // 体の箱が、これより多くかさなる場所には止まらない（箱には透明なふちがあるので、見た目では体の大部分が見えている）
   function actorBoxes(a) {   // 足もと（el の位置）から見た、体・頭のアイコン・名札の位置（px）
     const p = a.el.getBoundingClientRect(), rel = e => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left - p.left, t: r.top - p.top, r: r.right - p.left, b: r.bottom - p.top } : null; };
     return { body: rel(a.ch), icon: rel(a.el.querySelector('.cMode')), name: rel(a.el.querySelector('.cName')) };
@@ -3547,7 +3547,7 @@
     if ($('coffeeNote').textContent.trim()) els.push($('coffeeNote'));   // お知らせの文字は、出ているときだけ
     return els.filter(e => e && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden').map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => ({ l: r.left - 6, t: r.top - 6, r: r.right + 6, b: r.bottom + 6 }));
   }
-  // その場所に止まったときの「困りぐあい」：メニューにかぶる 1000、ほかの子と半分以上かさなる 100＋、名札同士がかさなる 50、名札が体にかくれる 20
+  // その場所に止まったときの「困りぐあい」：メニューにかぶる 1000、ほかの子と3分の1以上かさなる 100＋、名札同士がかさなる・名札が体にかくれる 50
   function spotCost(a, x, y, ctx) {
     const q = spotPx(x, y), mb = ctx.mine;
     const body = boxAt(mb.body, q), parts = [body, boxAt(mb.icon, q), boxAt(mb.name, q)];
@@ -3560,7 +3560,7 @@
       if (ov > SPOT_OVERLAP) c += 100 + ov * 100; else c += ov * 4;   // 少しのかさなりも、なるべくさける
       if (boxHit(boxAt(mb.name, q), boxAt(o.box.name, o.q)) > 0) c += 50;   // 名札同士（読めなくなるので、空いていれば少し離れた場所をえらぶ）
       if (boxHit(boxAt(mb.icon, q), boxAt(o.box.icon, o.q)) > 0) c += 6;    // 頭の上のアイコン同士
-      if (boxHit(boxAt(mb.name, q), ob) > 0 || boxHit(body, boxAt(o.box.name, o.q)) > 0) c += 20;   // 名札が、ほかの子の体にかくれない
+      if (boxHit(boxAt(mb.name, q), ob) > 0 || boxHit(body, boxAt(o.box.name, o.q)) > 0) c += 50;   // 名札がかくれると誰か分からない   // 名札が、ほかの子の体にかくれない
     });
     return c;
   }
@@ -3657,9 +3657,10 @@
     } else a.parked = null;
     coffeeWalk = setTimeout(myCoffeeLife, wait);
   }
+  const COFFEE_VER = 'r25c';   // 談話室の動きの版（?debug=1 の表で、ほかの端末が新しい版か確かめる）
   function coffeePayload() {
     const a = actors.get(myKey);
-    const p = { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince, mode: myMode, dev: deviceId, who: myWho(), tw: tag(myId, coffeeName()) };
+    const p = { animal: myAnimal, x: +a.x.toFixed(1), y: +a.y.toFixed(1), since: coffeeSince, mode: myMode, dev: deviceId, who: myWho(), tw: tag(myId, coffeeName()), v: COFFEE_VER };
     const n = hall === 'family' ? famMyNick() : myNick;
     if (n) p.nick = n;
     return p;
@@ -3744,7 +3745,7 @@
     if (!el) { el = document.createElement('pre'); el.id = 'dbgBox'; el.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99999;margin:0;padding:6px 8px;max-width:92vw;font:11px/1.35 monospace;color:#cfe;background:rgba(0,0,0,.78);border-radius:6px;pointer-events:none;white-space:pre-wrap'; document.body.appendChild(el); }
     ch.syncs = (ch.syncs || 0) + 1;
     const myTw = tag(myId, name), t = new Date().toTimeString().slice(0, 8);
-    const rows = people.map(p => `${p.id === myKey ? '★' : ' '}${String(p.id).slice(0, 4)} n=${(ch.presenceState()[p.id] || []).length} x=${p.x} tw=${p.tw === myTw ? 'SAME' : p.tw ? 'diff' : 'none'} dev=${p.dev === deviceId ? 'SAME' : 'diff'}`);
+    const rows = people.map(p => `${p.id === myKey ? '★' : ' '}${String(p.id).slice(0, 4)} n=${(ch.presenceState()[p.id] || []).length} x=${p.x} y=${p.y} v=${p.v || '古い版'} tw=${p.tw === myTw ? 'SAME' : p.tw ? 'diff' : 'none'} dev=${p.dev === deviceId ? 'SAME' : 'diff'}`);
     el.textContent = `${BUILD} ${t} ${name} sync#${ch.syncs}\n${rows.join('\n')}\n見えている子: ${[...actors.keys()].map(k => k === myKey ? '★' + k.slice(0, 4) : k.slice(0, 4)).join(' ')}`;
   }
   // 家族の部屋の季節：端末の日付で決める（3〜5月：春、6〜8月：夏、9〜11月：秋、12〜2月：冬。南半球は半年ずらす）

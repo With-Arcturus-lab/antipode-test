@@ -428,6 +428,9 @@
   .cMode { position: absolute; left: 0; top: calc(157px * -.42 * var(--stage, 1) - 30px); transform: translateX(-50%); pointer-events: none;
     font-size: calc(13px * var(--stage, 1) + 4px); line-height: 1; padding: 3px 5px; border-radius: 10px; background: rgba(20,12,6,.6); border: 1px solid rgba(255,220,160,.2); }
   .cMode.pop { animation: chirp .45s ease-out; }
+  /* 頭の上のアイコンは、過ごし方を変えたとき（と入ってきたとき）だけ3秒出して、ふわっと消す。何をしているかは動きで分かる */
+  .cMode { opacity: 0; transition: opacity .6s ease; }
+  .cMode.show { opacity: 1; }
   .cActor.mine .youHint { top: calc(157px * -.42 * var(--stage, 1) - 58px); }
   /* 談話室・家族の部屋のお知らせ：下のメニュー（高さ約57px）の上に出す。重なると読めないので、うすい帯をしく */
   #coffeeNote { left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 86vw; padding: 0;
@@ -3475,6 +3478,7 @@
     a.mode = k;
     const b = a.el.querySelector('.cMode'); b.textContent = modeOf(k).i;
     if (pop) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+    if (pop || !a.iconShown) { a.iconShown = true; b.classList.add('show'); clearTimeout(a.iconT); a.iconT = setTimeout(() => b.classList.remove('show'), 3000); }
     if (!a.walking) actorRest(a);
   }
   function actorWalk(a, nx, ny) {
@@ -3550,7 +3554,7 @@
   // その場所に止まったときの「困りぐあい」：メニューにかぶる 1000、ほかの子と3分の1以上かさなる 100＋、名札同士がかさなる・名札が体にかくれる 50
   function spotCost(a, x, y, ctx) {
     const q = spotPx(x, y), mb = ctx.mine;
-    const body = boxAt(mb.body, q), parts = [body, boxAt(mb.icon, q), boxAt(mb.name, q)];
+    const body = boxAt(mb.body, q), parts = [body, boxAt(mb.name, q)];   // 頭の上のアイコンは3秒で消えるので、場所えらびでは気にしない
     let c = 0;
     if (parts.some(p => p && ctx.menus.some(m => boxHit(p, m) > 0))) c += 1000;
     const fl = $('coffeeFloor').getBoundingClientRect();
@@ -3559,7 +3563,6 @@
       const ob = boxAt(o.box.body, o.q), ov = boxHit(body, ob) / Math.max(1, Math.min(boxArea(body), boxArea(ob)));
       if (ov > SPOT_OVERLAP) c += 100 + ov * 100; else c += ov * 4;   // 少しのかさなりも、なるべくさける
       if (boxHit(boxAt(mb.name, q), boxAt(o.box.name, o.q)) > 0) c += 50;   // 名札同士（読めなくなるので、空いていれば少し離れた場所をえらぶ）
-      if (boxHit(boxAt(mb.icon, q), boxAt(o.box.icon, o.q)) > 0) c += 6;    // 頭の上のアイコン同士
       if (boxHit(boxAt(mb.name, q), ob) > 0 || boxHit(body, boxAt(o.box.name, o.q)) > 0) c += 50;   // 名札がかくれると誰か分からない   // 名札が、ほかの子の体にかくれない
     });
     return c;
@@ -3583,7 +3586,7 @@
   //  かさなっているときは、IDの順で後ろの子だけが動く（両方が動いて、行ったり来たりしないように）
   function spotBad(a) {
     const ctx = spotCtx(a), q = spotPx(a.x, a.y), body = boxAt(ctx.mine.body, q);
-    if ([body, boxAt(ctx.mine.icon, q), boxAt(ctx.mine.name, q)].some(p => p && ctx.menus.some(m => boxHit(p, m) > 0))) return true;
+    if ([body, boxAt(ctx.mine.name, q)].some(p => p && ctx.menus.some(m => boxHit(p, m) > 0))) return true;
     let bad = false;
     actors.forEach(o => {
       if (o === a || bad || o.walking || !o.el.isConnected) return;

@@ -3379,7 +3379,7 @@
     }
     actorHop(a, SOFA_STEP.x, SOFA_STEP.y);
     const hopEnd = a.wt;   // 飛びおりる動きは最後まで見せてから、歩きだす
-    setTimeout(() => { if (a.wt === hopEnd) actorWalk(a, nx, ny); }, 650);
+    setTimeout(() => { if (a.wt === hopEnd) { actorWalk(a, nx, ny); if (a.mine) coffeeTrack(); } }, 650);   // 降りたあと、歩いて止まる先もみんなに知らせる
     return 0.65 + Math.max(1.2, Math.hypot(nx - SOFA_STEP.x, (ny - SOFA_STEP.y) * 1.8) / 7);
   }
   function actorFrames(a, cols, ms, loop, done, sheet = 'mv') {
@@ -3601,8 +3601,28 @@
     const b = actorBoxes(a), low = Math.max(b.body ? b.body.b : 0, b.name ? b.name.b : 0) + 6;
     const fl = $('coffeeFloor').getBoundingClientRect(); if (!fl.height) return y;
     const maxY = (m.top - low - fl.top) / fl.height * 100;
-    return Math.max(FLOOR.y0, Math.min(y, maxY));
+    if (y <= maxY) return y;   // 見えている：そのまま（相手と同じ場所）
+    return Math.max(FLOOR.y0 - 10, maxY);   // メニューにかかるときだけ、上げて表示する
   }
+
+  // 画面の大きさが変わったとき（Safariのバーが出たり消えたり、向きを変えたとき）：
+  //  ほかの人の子は、見える高さで表示し直す。自分の子がメニューにかかったら、すぐ場所を選び直す
+  let spotResizeT = null;
+  function onSpotResize() {
+    clearTimeout(spotResizeT);
+    spotResizeT = setTimeout(() => {
+      if (scene !== 'coffee') return;
+      actors.forEach(a => {
+        if (a.mine || a.walking || a.ry === undefined) return;
+        const vy = viewY(a, a.ry);
+        if (Math.abs(vy - a.y) > 0.3) placeActor(a, a.rx, vy, 0.4);
+      });
+      const me = actors.get(myKey);
+      if (me && !me.walking && spotBad(me)) myCoffeeLife();
+    }, 350);
+  }
+  addEventListener('resize', onSpotResize);
+  if (window.visualViewport) visualViewport.addEventListener('resize', onSpotResize);
 
   // 自分の動物は、自分のスマホが動かす。歩くたびに、行き先をみんなに知らせる
   function myCoffeeLife() {

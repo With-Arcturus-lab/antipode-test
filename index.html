@@ -4600,7 +4600,29 @@
     if (ask) setTimeout(echoAsk, 700);
   });
 
-  function note(id, text) { $(id).textContent = text; }
+  function note(id, text) { $(id).textContent = text; if (id === 'roomNote') placeRoomNote(); }
+  // 自室のお知らせ：左下の🐾と右下のメニューボタン、その上に出る名札（使い始めのころの「動物をかえる」「メニュー」）の内側に収める
+  //  名札の長さは言語で変わるので、画面の上で測る
+  function placeRoomNote() {
+    const n = $('roomNote');
+    if (!n.textContent.trim()) { n.style.left = n.style.right = n.style.maxWidth = n.style.width = n.style.transform = ''; return; }
+    const edge = (id, side) => {
+      const b = $(id), r = b.getBoundingClientRect();
+      let v = side === 'L' ? r.right : r.left;
+      const c = getComputedStyle(b, '::after');
+      if (!b.classList.contains('seen') && c.display !== 'none' && c.content && c.content !== 'none') {
+        const w = (parseFloat(c.width) || 0) + 14;   // 名札の文字の幅＋左右の余白とふち
+        v = side === 'L' ? Math.max(v, r.left + w) : Math.min(v, r.right - w);
+      }
+      return v;
+    };
+    const L = edge('animalBtn', 'L') + 8, R = edge('acctBtn', 'R') - 8;
+    if (R - L < 160) { n.style.left = n.style.right = n.style.maxWidth = n.style.width = n.style.transform = ''; return; }   // せまい画面では、いつもの置き方
+    n.style.transform = 'none'; n.style.left = L + 'px'; n.style.right = 'auto'; n.style.width = 'max-content'; n.style.maxWidth = (R - L) + 'px';
+    n.style.left = Math.round(L + (R - L - n.getBoundingClientRect().width) / 2) + 'px';   // 名札とボタンのあいだの、まんなかに
+  }
+  addEventListener('resize', placeRoomNote);
+  setInterval(() => { if (scene === 'room' && $('roomNote').textContent.trim()) placeRoomNote(); }, 600);   // ボタンを使って名札が消えたら、広げ直す
   // ----- 外での、いまやることの一言（はじめてハグできるまで） -----
   const guided = () => { try { return !!localStorage.getItem('antipode-guided'); } catch (_) { return true; } };
   let guideRaw = '';

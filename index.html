@@ -204,6 +204,7 @@
   .corner { position: fixed; z-index: 5; }
   .tl { top: max(16px, env(safe-area-inset-top)); left: 16px; }
   .tl2 { top: calc(max(16px, env(safe-area-inset-top)) + 58px); left: 16px; }
+  #roomStamps { top: calc(max(16px, env(safe-area-inset-top)) + 72px); left: 16px; }
   .tr3 { top: calc(max(16px, env(safe-area-inset-top)) + 112px); right: 16px; }
   #bgmPanel { position: fixed; z-index: 24; width: 232px; padding: 12px 14px; border-radius: 14px; display: flex; flex-direction: column; gap: 10px;
     background: rgba(20,16,12,.92); border: 1px solid rgba(243,230,207,.18); box-shadow: 0 10px 30px rgba(0,0,0,.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -945,6 +946,7 @@
   </div>
   <button class="icon corner tr" id="inviteBtn" title="外で待ち合わせ" data-hint="invite" data-cap="外で待ち合わせ"><img class="pixIcon" src="img_invite.png?v=1" alt=""></button>
   <button class="icon corner tr3 bgmIcon" id="roomBgmBtn" title="音楽">🎵</button>
+  <button class="icon corner hidden" id="roomStamps" type="button" title="スタンプ帳" aria-label="スタンプ帳">📖</button>
   <button class="icon corner tr2" id="famBtn" title="家族の部屋" data-hint="family" data-cap="家族の部屋" data-desc="家族や友だちを招いて"><img class="pixIcon" src="img_family.png?v=1" alt=""></button>
   <button class="icon" id="animalBtn" title="動物をえらぶ" data-hint="animal" data-cap="動物をかえる" style="position:fixed; z-index:5; left:16px; bottom:max(16px, env(safe-area-inset-bottom));">🐾</button>
   <button class="icon" id="acctBtn" title="メニュー" data-hint="acct" data-cap="メニュー" style="position:fixed; z-index:5; right:16px; bottom:max(16px, env(safe-area-inset-bottom));"><img class="pixIcon" src="img_menu.png?v=1" alt=""><span class="dot hidden" id="acctDot"></span></button>
@@ -1406,7 +1408,7 @@
 </div>
 
 <script src="travel/catalog.js?v=1"></script>
-<script src="travel/guide.js?v=3"></script>
+<script src="travel/guide.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* gifuct-js 2.1.2 — GIFを1コマずつ取り出すための小さな部品
@@ -2819,6 +2821,10 @@
     CITIES.forEach(c => html.push(`<div data-place-id="${c.id}" class="stamp${st[c.id] ? ' got' : ''}"><span class="f">${flag(c.cc)}</span><span>${c.n}</span></div>`));
     $('stampGrid').innerHTML = html.join('');
     guide?.decorateAlbum();
+  }
+  if (guide) {
+    $('roomStamps').classList.remove('hidden');
+    $('roomStamps').addEventListener('click', () => guide.showAlbum());
   }
   $('openStamps').addEventListener('click', () => guide ? guide.showAlbum() : openStamps());
   $('closeStamps').addEventListener('click', () => guide ? guide.close() : $('stampModal').classList.add('hidden'));

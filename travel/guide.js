@@ -7,6 +7,8 @@ window.createTravelGuide = function ({
   if (!catalog || !['ja', 'en'].includes(lang) || !window.HTMLDialogElement) return null;
   const placesById = new Map(places.map(place => [place.id, place]));
   let cards = new Map();
+  let catalogRequest = null;
+  let roomOpener = null;
   const t = (ja, en) => lang === 'ja' ? ja : en;
   const byId = id => document.getElementById(id);
   const root = document.createElement('dialog');
@@ -85,7 +87,8 @@ window.createTravelGuide = function ({
     while (screens.length) removeTop();
     root.close();
     returnHome();
-    byId('globe').focus({preventScroll:true});
+    (roomOpener || byId('globe')).focus({preventScroll:true});
+    roomOpener = null;
   }
   function back() {
     if (screens.length <= 1) return close();
@@ -131,7 +134,9 @@ window.createTravelGuide = function ({
       cell.replaceWith(b);
     });
   }
-  function showAlbum(focusId) {
+  async function showAlbum(focusId) {
+    if (!root.open) roomOpener = byId('roomStamps');
+    if (!cards.size && !await loadCards(albumLabel)) return;
     openStamps();
     push(album, albumLabel);
     if (focusId) {
@@ -214,19 +219,25 @@ window.createTravelGuide = function ({
     return card;
   }
 
-  // 地球儀を開くまで紹介データを読まない。閉じたあとに届いた通信で再表示しない。
+  // 地球儀とスタンプ帳で読み込みを共有する。閉じた画面には遅れて届いた結果を反映しない。
+  async function loadCards(title) {
+    const loading = paragraph('tg-panel tg-check', t('旅先を読み込んでいます…','Loading destinations…'));
+    loading.setAttribute('role', 'status');
+    panel(title, loading);
+    const pending = top();
+    if (!catalogRequest) {
+      catalogRequest = catalog.load(places, lang).finally(() => { catalogRequest = null; });
+    }
+    const loaded = await catalogRequest;
+    if (top() !== pending) return false;
+    removeTop();
+    cards = loaded;
+    return true;
+  }
+
   async function today() {
     if (root.open) return;
-    if (!cards.size) {
-      const loading = paragraph('tg-panel tg-check', t('旅先を読み込んでいます…','Loading your destination…'));
-      loading.setAttribute('role', 'status');
-      panel(todayLabel, loading);
-      const pending = top();
-      const loaded = await catalog.load(places, lang);
-      if (top() !== pending) return;
-      removeTop();
-      cards = loaded;
-    }
+    if (!cards.size && !await loadCards(todayLabel)) return;
     let storage;
     try { storage = window.localStorage; } catch {}
     const selected = catalog.pick(cards, new Date(), storage);

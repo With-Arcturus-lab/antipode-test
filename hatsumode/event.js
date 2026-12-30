@@ -66,6 +66,7 @@ window.mountHatsumode = function ({ animal, owner, bell, preview }) {
     const b = screen('星空の初詣',null,'hm-home');
     b.append(el('div','hm-night'),el('p','hm-period','一月一日 〜 十五日'),
       el('p','hm-lead','遠くのあの場所に向かって、\nそっと、今年の願いを。'));
+    b.append(hint('星空の初詣は、遠くから手を合わせる\n気持ちを楽しむ、アプリの中のお参りです。\n絵馬はその記念にお届けします。'));
     if (h.available(day())) b.append(button('お参りにいく',list,'hm-main'));
     else b.append(hint('今年のお参りはおしまいです。また来年。'));
     b.append(button('これまでの絵馬を見る',album,'hm-link'));

@@ -1067,10 +1067,10 @@ Antipode の動物原画と既存の絵はがき（東京・ロンドン）、�
 
 - 場所ID　UY-モンテビデオ　ノウサギ　切手表記 MONTEVIDEO
 - [絵はがき](illustrations/montevideo.png)（154,118 バイト）　原画 1842 × 854 px。モンテビデオの遊歩道で、マテ茶をそばに置いたノウサギが水面に映る夕日を眺めている。
-- [切手](stamps/montevideo-stamp.webp)（106,524 バイト）　原画 1254 × 1254 px。夕焼けの水辺に腰かけたノウサギの後ろ姿とマテ茶を描いたモンテビデオ切手。
+- [切手](stamps/montevideo-stamp.webp)（106,524 バイト）　原画 1254 × 1254 px。夕暮れの遊歩道で、マテ茶の隣に座るノウサギを描いたモンテビデオ切手。
 - 旅先の出典　[モンテビデオ市観光局「水辺の遊歩道ランブラ」](https://www.descubrimontevideo.uy/playas-y-rambla)
 - 制作時の確認　[市の観光案内](https://municipiog.montevideo.gub.uy/sites/municipiog/files/discover_montevideo_official_tourist_guide-_english.pdf)・[市の映像撮影窓口](https://montevideo.gub.uy/institucional/dependencias/mvd-audiovisual-locaciones)　市の写真にある人物や構図は使わず、飲む習慣だけを参考にする。名物の文字看板、記念碑、ブランド入り魔法瓶を外す。
-- 目視比較　夕暮れの遊歩道を左、海岸線を右に置く構図はほかにもある。マテ茶とノウサギの耳、後ろ姿が特徴。
+- 目視比較　夕暮れの遊歩道を左、海岸線を右に置く構図はほかにもある。マテ茶の隣に座るノウサギを、切手では顔が見える角度から、絵はがきでは後ろから描いた。
 
 ### ダブリン
 

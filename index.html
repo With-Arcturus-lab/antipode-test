@@ -2813,16 +2813,22 @@ window.JAPANESE_ONLY = true;
   $('pickAntipode').addEventListener('click', () => guide ? guide.other() : startTravel({ antipode: true }));
   $('tiChange').addEventListener('click', () => guide ? guide.showList() : openTravel());
 
-  // スタンプ帳。同期後は描き直すだけで、もう一度同期しない。
-  function openStamps() {
+  // スタンプ帳。通信中に開き直しても、進行中の同期を利用する。
+  let stampSyncing = false;
+  async function openStamps() {
     renderStamps();
     $('stampModal').classList.remove('hidden');
-    pullRecords().then(ok => {
+    if (stampSyncing) return;
+    stampSyncing = true;
+    try {
+      const ok = await pullRecords();
       if (!ok || $('stampModal').classList.contains('hidden')) return;
       const focused = [...$('stampGrid').children].indexOf(document.activeElement);
       renderStamps();
       if (focused >= 0) $('stampGrid').children[focused]?.focus({ preventScroll:true });
-    });
+    } finally {
+      stampSyncing = false;
+    }
   }
   function renderStamps() {
     const st = loadStamps(), got = stampTotal();

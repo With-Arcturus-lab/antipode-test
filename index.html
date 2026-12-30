@@ -4178,7 +4178,7 @@ window.JAPANESE_ONLY = true;
       const label = famLabel(r), room = tr('とっておきの部屋') + ' ' + (i + 1) + ' · ' + label;
       const details = card.querySelector('.famDetails'), action = card.querySelector('.famAction');
       card.querySelector('.famLabel').textContent = label;
-      card.querySelector('.famMeta').textContent = alone ? tr('招待してみよう') : tr('{0}人の部屋', r.members.length);
+      card.querySelector('.famMeta').textContent = alone ? tr('招待すると、ここで会えます') : tr('{0}人の部屋', r.members.length);
       details.setAttribute('aria-label', tr('見る') + ' · ' + room);
       action.setAttribute('aria-label', action.textContent + ' · ' + room);
       details.onclick = () => famShow('room', r);

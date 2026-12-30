@@ -528,7 +528,7 @@ window.I18N = {
 "部屋をつくって招待する": "Créer et inviter",
 "まだあなただけ": "Seulement toi pour l’instant",
 "招待する": "Inviter",
-"招待してみよう": "Invite quelqu’un à te rejoindre ici",
+"招待すると、ここで会えます": "Invite quelqu’un à te rejoindre ici",
 "{0}人の部屋": "Une pièce pour {0}",
 "いる人（{0}人／6人まで）": "Présents ({0} sur 6)",
 "大切な人を招待する": "Inviter un proche",

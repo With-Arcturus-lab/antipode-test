@@ -727,8 +727,9 @@ Antipode_17-22 の manifest.json と records/masters.json による。既存5枚
 
 - 場所ID　`CA-イエローナイフ`　モモンガ　切手表記 YELLOWKNIFE
 - [絵はがき](illustrations/yellowknife.png)（151,192 バイト）　原画 1846 × 852 px。イエローナイフの湖畔。足跡の先で赤いマフラーのモモンガが雪に寝転び、夜空に広がる緑のオーロラを見上げる。
-- [切手](stamps/yellowknife-stamp.webp)（111,284 バイト）　原画 1254 × 1254 px。雪の中で赤いマフラーのモモンガが、木立の上を曲がりくねる緑のオーロラを見上げる切手。
-- 改訂　絵はがきのモモンガを両耳が見える向きにし、頭と胴が一体の丸い姿に局所修正。指定範囲外の原画の画素が修正前と一致することを確認。切手の変更なし。
+- [切手](stamps/yellowknife-stamp.webp)（110,466 バイト）　原画 1254 × 1254 px。雪の中で赤いマフラーのモモンガが、木立の上を曲がりくねる緑のオーロラを見上げる切手。
+- 改訂　絵はがきのモモンガを両耳が見える向きにし、頭と胴が一体の丸い姿に局所修正。指定範囲外の原画の画素が修正前と一致することを確認。
+- 切手改訂（2026-12-30）　モモンガの胴を短く丸くし、右下の足跡を雪の小さなくぼみに変更。
 - 旅先の出典　[ノースウエスト準州観光局「オーロラの色と高さ」](https://spectacularnwt.com/story/the-northern-lights-by-the-numbers/)
 - [利用条件の確認先](https://www.yellowknife.ca/filming-in-yellowknife)　市の案内は市有地での商業撮影等が対象。現地撮影は行わず、観光施設の建物や看板を使わずに湖畔と空を描いた。
 - 目視比較　「yellowknife aurora snow illustration poster」で検索。[掲載例](https://i.etsystatic.com/59754408/r/il/1d8782/7670913685/il_1080xN.7670913685_2ayx.jpg)では市街地のシルエットに多色の光を重ねる縦長ポスターがあった。今回は雪の上のモモンガ、木立、横に広がる緑の光で構成した。
@@ -737,8 +738,9 @@ Antipode_17-22 の manifest.json と records/masters.json による。既存5枚
 
 - 場所ID　`PE-リマ`　ヤマネ　切手表記 LIMA
 - [絵はがき](illustrations/lima.png)（150,632 バイト）　原画 1839 × 855 px。リマの海沿いの崖。ヤマネが風に目をきゅっと閉じ、頭上の麦わら帽子と赤いパラグライダーが空に浮かぶ。
-- [切手](stamps/lima-stamp.webp)（116,112 バイト）　原画 1254 × 1254 px。リマの崖の上で、ヤマネの帽子と赤いパラグライダーが海風に乗る切手。
-- 改訂　絵はがきのヤマネの目を風にきゅっと閉じた表情に局所修正。指定範囲外の原画の画素が修正前と一致することを確認。切手の変更なし。
+- [切手](stamps/lima-stamp.webp)（116,140 バイト）　原画 1254 × 1254 px。リマの崖の上で、ヤマネの帽子と赤いパラグライダーが海風に乗る切手。
+- 改訂　絵はがきのヤマネの目を風にきゅっと閉じた表情に局所修正。指定範囲外の原画の画素が修正前と一致することを確認。
+- 切手改訂（2026-12-30）　ヤマネの横顔の目だけを、風にきゅっと閉じた「＜」形に変更。
 - 旅先の出典　[ペルー政府観光庁「リマの海岸を飛ぶパラグライダー」](https://www.peru.travel/experiences/paragliding-in-lima)
 - [利用条件の確認先](https://www.miraflores.gob.pe/miraflores-autorizo-mas-de-250-activaciones-en-espacios-publicos-durante-este-ano/)　ミラフローレス区の案内は公共空間での撮影・イベント等が対象。現地撮影は行わず、遊歩道の彫刻、事業者のマーク、特定の建物を描かない。
 - 目視比較　「Lima miraflores paragliding cliffs illustration」で検索。[掲載例](https://cdn.fodors.com/assets/destinations/88/paragliding-miraflores-coastline-miraflores-lima-peru_980x650.jpg)では複数の機体が逆光の海上に並ぶ写真があった。今回は左に一機、右に風に浮くヤマネの帽子を置き、二つの弧を見せた。

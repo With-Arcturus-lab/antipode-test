@@ -6,14 +6,19 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { setImmediate: nextTurn } = require('node:timers/promises');
 
-const env = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../family/menu-requests.js'), 'utf8'), env);
+const menuSource = fs.readFileSync(path.join(__dirname, '../family/menu-requests.js'), 'utf8');
 
 // 通信ごとに応答を保留。タイマーや本番のアカウントを使わず任意の順に返す。
-function setup() {
+function setup(options = {}) {
   const calls = [], events = [];
-  function rpc(name, args) {
-    return new Promise((resolve, reject) => calls.push({ name, args, resolve, reject }));
+  let timer;
+  const env = { window: {}, AbortController,
+    setTimeout(fn) { timer = fn; return fn; },
+    clearTimeout(fn) { if (timer === fn) timer = undefined; },
+  };
+  vm.runInNewContext(menuSource, env);
+  function rpc(name, args, signal) {
+    return new Promise((resolve, reject) => calls.push({ name, args, signal, resolve, reject }));
   }
   const menu = env.window.createFamilyMenuRequests({
     rpc,
@@ -23,8 +28,9 @@ function setup() {
     loadFailed: () => events.push('load error'),
     saved: () => events.push('back'),
     saveFailed: () => events.push('save error'),
+    ...options,
   });
-  return { menu, calls, events, rpc };
+  return { menu, calls, events, rpc, expire: () => timer(), hasTimer: () => !!timer };
 }
 
 const rooms = [{ id: 'A' }, { id: 'B' }];
@@ -207,4 +213,191 @@ test('作成上限と、退出成功後の再取得失敗を区別する', async
   a.calls[2].reject(new Error('offline'));
   await leave;
   assert.deepEqual(a.events, [['error', 'too_many'], 'refresh error']);
+});
+
+// 再発行中に戻っても、同じ一覧から開くQR・コピー・共有には新しい招待を使う。
+function inviteScreen() {
+  const context = { famRooms: [{ id: 'A', code: 'old' }] };
+  const a = setup({
+    setRooms: rooms => context.famSetRooms(rooms),
+    getRoom: id => context.famRooms.find(room => room.id === id),
+  });
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const source = html.match(/^  function famViewInvite\(v, r\) \{[\s\S]*?^  \}/m)[0];
+  const setter = html.match(/^  function famSetRooms.*$/m)[0];
+  const buttons = {};
+  const links = {};
+  const view = {
+    set innerHTML(value) {
+      delete links.qr;
+      for (const key of ['reset', 'copy', 'share', 'reload']) {
+        if (value.includes('data-a="' + key + '"')) buttons[key] = {};
+        else delete buttons[key];
+      }
+    },
+    querySelector: selector => buttons[selector.match(/data-a=(\w+)/)?.[1]],
+  };
+  Object.assign(context, {
+    famMenu: a.menu, openFam: a.menu.open,
+    famUrl: code => 'invite/' + code, tr: text => text, esc: text => text,
+    drawQr: (_, url) => { links.qr = url; },
+    navigator: { share: ({ url }) => { links.share = url; }, clipboard: { writeText: url => { links.copy = url; } } },
+    $: () => ({}), confirm: () => true, toast() {},
+    famShow: (_, room) => { a.events.push('invite'); open(room.id); },
+  });
+  const render = vm.runInNewContext([setter, source, 'famViewInvite'].join('\n'), context);
+  function open(id = 'A') {
+    a.menu.leaveView();
+    return render(view, context.famRooms.find(room => room.id === id));
+  }
+  open();
+  return { ...a, buttons, links, open, rooms: () => context.famRooms };
+}
+
+for (const early of [false, true]) {
+  test('再発行中に戻り、完了' + (early ? '前' : '後') + 'に招待を開き直しても旧URLを配らない', async () => {
+    const a = inviteScreen();
+    const reset = a.buttons.reset.onclick();
+    assert.equal(a.calls[0].name, 'reset_family_code');
+    a.menu.leaveView();
+    if (early) {
+      a.open();
+      assert.equal(a.buttons.copy, undefined);
+      assert.equal(a.buttons.share, undefined);
+      assert.equal(a.buttons.reset, undefined);
+    }
+    a.calls[0].resolve('new');
+    await reset;
+    await nextTurn();
+    if (!early) {
+      assert.deepEqual(a.events, []);
+      a.open();
+    }
+    await a.buttons.copy.onclick();
+    await a.buttons.share.onclick();
+    assert.deepEqual(a.links, { qr: 'invite/new', share: 'invite/new', copy: 'invite/new' });
+    assert.equal(a.calls.length, 1);
+  });
+}
+
+async function checkInvite(a, code) {
+  await a.buttons.copy.onclick();
+  await a.buttons.share.onclick();
+  const url = 'invite/' + code;
+  assert.deepEqual(a.links, { qr: url, share: url, copy: url });
+}
+
+test('#62 再発行後に開き直した一覧の旧応答が届いてもQR・コピー・共有は新URLを使う', async () => {
+  const a = inviteScreen();
+  const reset = a.buttons.reset.onclick();
+  a.menu.leaveView();
+  const list = a.menu.open();
+  assert.deepEqual(a.calls.map(c => c.name), ['reset_family_code', 'my_families']);
+  a.calls[0].resolve('new');
+  await reset;
+  a.calls[1].resolve([{ id: 'B', code: 'other' }, { id: 'A', code: 'old', key: 'updated' }]);
+  await list;
+  assert.deepEqual(a.events, ['list']);
+  a.open();
+  await checkInvite(a, 'new');
+  assert.equal(a.rooms()[1].key, 'updated');
+  a.open('B');
+  await checkInvite(a, 'other');
+});
+
+function checkHidden(a) {
+  assert.equal(a.links.qr, undefined);
+  for (const key of ['copy', 'share', 'reset']) assert.equal(a.buttons[key], undefined);
+}
+
+test('一覧が先に届いたら、開き直した招待は再発行の完了を待つ', async () => {
+  const a = inviteScreen();
+  const reset = a.buttons.reset.onclick();
+  const list = a.menu.open();
+  a.calls[1].resolve([{ id: 'A', code: 'old' }]);
+  await list;
+  const invite = a.open();
+  checkHidden(a);
+  a.calls[0].resolve('new');
+  await Promise.all([reset, invite]);
+  await checkInvite(a, 'new');
+  assert.deepEqual(a.events, ['list', 'invite']);
+  assert.equal(a.hasTimer(), false);
+});
+
+for (const first of ['再発行', '一覧']) {
+  test(first + 'が先に届いても他端末で変更された招待や後続の一覧を上書きしない', async () => {
+    const a = inviteScreen();
+    const reset = a.buttons.reset.onclick();
+    const list = a.menu.open();
+    const finish = async () => { a.calls[0].resolve('local'); await reset; };
+    if (first === '再発行') await finish();
+    a.calls[1].resolve([{ id: 'A', code: 'remote' }]);
+    await list;
+    if (first === '一覧') await finish();
+    a.open();
+    await checkInvite(a, 'remote');
+    const fresh = a.menu.open();
+    a.calls[2].resolve([{ id: 'A', code: 'latest' }]);
+    await fresh;
+    a.open();
+    await checkInvite(a, 'latest');
+  });
+}
+
+for (const failure of ['拒否', '通信エラー', 'タイムアウト']) {
+  test('再発行の' + failure + '後は旧URLを隠し、一覧を読み直して復帰する', async () => {
+    const a = inviteScreen();
+    const reset = a.buttons.reset.onclick();
+    const list = a.menu.open();
+    if (failure === '拒否') a.calls[0].resolve(null);
+    else if (failure === '通信エラー') a.calls[0].reject(new Error('offline'));
+    else a.expire();
+    await reset;
+    assert.equal(a.hasTimer(), false);
+    assert.equal(a.calls[0].signal.aborted, failure === 'タイムアウト');
+    a.calls[1].resolve([{ id: 'A', code: 'old' }]);
+    await list;
+    a.open();
+    checkHidden(a);
+    const retry = a.buttons.reload.onclick();
+    assert.equal(a.calls[2].name, 'my_families');
+    const code = failure === '拒否' ? 'old' : 'confirmed';
+    a.calls[2].resolve([{ id: 'A', code }]);
+    await retry;
+    a.calls[0].resolve('late');
+    await nextTurn();
+    a.open();
+    await checkInvite(a, code);
+  });
+}
+
+test('一覧が先に届いた後で再発行がタイムアウトしても戻る操作で旧URLを復活させない', async () => {
+  const a = inviteScreen();
+  const reset = a.buttons.reset.onclick();
+  const list = a.menu.open();
+  a.calls[1].resolve([{ id: 'A', code: 'old' }]);
+  await list;
+  const invite = a.open();
+  a.expire();
+  await Promise.all([reset, invite]);
+  checkHidden(a);
+  assert.ok(a.buttons.reload);
+  a.open();
+  checkHidden(a);
+});
+
+test('再発行中に退出済みとなった部屋を復活させず、さらに古い一覧も無視する', async () => {
+  const a = inviteScreen();
+  const reset = a.buttons.reset.onclick();
+  const stale = a.menu.open();
+  const latest = a.menu.open();
+  a.calls[0].resolve('new');
+  await reset;
+  a.calls[2].resolve([{ id: 'B', code: 'other' }]);
+  await latest;
+  a.calls[1].resolve([{ id: 'A', code: 'old' }]);
+  await stale;
+  assert.deepEqual(a.rooms(), [{ id: 'B', code: 'other' }]);
+  assert.deepEqual(a.events, ['list']);
 });

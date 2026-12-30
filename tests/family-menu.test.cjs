@@ -22,7 +22,7 @@ function setup(options = {}) {
   }
   const menu = env.window.createFamilyMenuRequests({
     rpc,
-    loadRooms: () => rpc('my_families'),
+    loadRooms: signal => rpc('my_families', {}, signal),
     setRooms: rooms => events.push(['rooms', rooms]),
     showList: () => events.push('list'),
     loadFailed: () => events.push('load error'),
@@ -334,11 +334,16 @@ for (const first of ['再発行', '一覧']) {
     if (first === '再発行') await finish();
     a.calls[1].resolve([{ id: 'A', code: 'remote' }]);
     await list;
-    if (first === '一覧') await finish();
-    a.open();
+    const finishing = first === '一覧' ? finish() : null;
+    const invite = a.open();
+    checkHidden(a);
+    await nextTurn();
+    assert.equal(a.calls[2].name, 'my_families');
+    a.calls[2].resolve([{ id: 'A', code: 'remote' }]);
+    await Promise.all([invite, finishing]);
     await checkInvite(a, 'remote');
     const fresh = a.menu.open();
-    a.calls[2].resolve([{ id: 'A', code: 'latest' }]);
+    a.calls[3].resolve([{ id: 'A', code: 'latest' }]);
     await fresh;
     a.open();
     await checkInvite(a, 'latest');
@@ -400,4 +405,100 @@ test('再発行中に退出済みとなった部屋を復活させず、さら�
   await stale;
   assert.deepEqual(a.rooms(), [{ id: 'B', code: 'other' }]);
   assert.deepEqual(a.events, ['list']);
+});
+
+test('#62 別端末が先に発行したremoteが一覧で遅れても、再確認したlocalを使う', async () => {
+  const a = inviteScreen();
+  const reset = a.buttons.reset.onclick();
+  a.menu.leaveView();
+  const list = a.menu.open();
+  const snapshot = [{ id: 'A', code: 'remote' }];
+  a.calls[0].resolve('local');
+  await reset;
+  a.calls[1].resolve(snapshot);
+  await list;
+  const invite = a.open();
+  checkHidden(a);
+  assert.deepEqual(a.calls.map(c => c.name), ['reset_family_code', 'my_families', 'my_families']);
+  a.calls[2].resolve([{ id: 'A', code: 'local' }]);
+  await invite;
+  await checkInvite(a, 'local');
+});
+
+test('一覧が先に届いても再発行後にだけ再確認し、その間は招待を隠す', async () => {
+  const a = inviteScreen();
+  const reset = a.buttons.reset.onclick();
+  const list = a.menu.open();
+  a.calls[1].resolve([{ id: 'A', code: 'remote' }]);
+  await list;
+  const invite = a.open();
+  checkHidden(a);
+  assert.equal(a.calls.length, 2);
+  a.calls[0].resolve('local');
+  await nextTurn();
+  checkHidden(a);
+  assert.equal(a.calls[2].name, 'my_families');
+  a.calls[2].resolve([{ id: 'A', code: 'local' }]);
+  await Promise.all([reset, invite]);
+  await checkInvite(a, 'local');
+});
+
+async function conflictingList() {
+  const a = inviteScreen();
+  const reset = a.buttons.reset.onclick();
+  const list = a.menu.open();
+  a.calls[0].resolve('local');
+  await reset;
+  a.calls[1].resolve([{ id: 'A', code: 'remote' }]);
+  await list;
+  return a;
+}
+
+for (const reason of ['通信失敗', 'タイムアウト', '退出済み']) {
+  test('別端末と競合して再確認が' + reason + 'なら、どちらの招待も表示しない', async () => {
+    const a = await conflictingList();
+    const invite = a.open();
+    checkHidden(a);
+    if (reason === '通信失敗') a.calls[2].reject(new Error('offline'));
+    else if (reason === 'タイムアウト') a.expire();
+    else a.calls[2].resolve([]);
+    await invite;
+    assert.equal(a.hasTimer(), false);
+    assert.equal(a.calls[2].signal.aborted, reason === 'タイムアウト');
+    a.calls[2].resolve([{ id: 'A', code: 'late' }]);
+    await nextTurn();
+    a.open();
+    checkHidden(a);
+    assert.ok(a.buttons.reload);
+  });
+}
+
+test('別端末との競合を確認中に再入場しても、遅い確認結果で一覧と画面を戻さない', async () => {
+  const a = await conflictingList();
+  const pending = a.open();
+  const fresh = a.menu.open();
+  a.calls[3].resolve([{ id: 'A', code: 'latest' }]);
+  await fresh;
+  a.open();
+  await checkInvite(a, 'latest');
+  a.calls[2].resolve([{ id: 'A', code: 'stale' }]);
+  await pending;
+  assert.deepEqual(a.events, ['list', 'list']);
+  a.open();
+  await checkInvite(a, 'latest');
+});
+
+test('並行した一覧が再発行前または再発行後のコードなら追加通信しない', async () => {
+  for (const code of ['old', 'local']) {
+    const a = inviteScreen();
+    const reset = a.buttons.reset.onclick();
+    const list = a.menu.open();
+    a.calls[0].resolve('local');
+    await reset;
+    a.calls[1].resolve([{ id: 'A', code }]);
+    await list;
+    a.open();
+    await checkInvite(a, 'local');
+    assert.equal(a.calls.length, 2);
+  }
 });

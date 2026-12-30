@@ -4327,7 +4327,7 @@ window.JAPANESE_ONLY = true;
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function famSetRooms(rooms) { famRooms = rooms; famLoadedAt = Date.now(); }
   // 取得だけではメニューの一覧・確認時刻を変えない。直行、参加、入室中の確認にも使う。
-  function famLoad() { return rpc('my_families'); }
+  function famLoad(signal) { return rpc('my_families', {}, signal); }
   // ----- 家族の部屋のメニュー：一覧 → 部屋 → 招待／呼び名、と1画面ずつ -----
   // 部屋には名前がないので、自分以外の人の呼び名で見分ける（自分だけの部屋は「まだあなただけ」）
   let famStack = [];   // 開いている画面の順番（もどる用）
@@ -4336,7 +4336,7 @@ window.JAPANESE_ONLY = true;
   function loadFamMenu() {
     if (famMenuLoading) return famMenuLoading;
     const script = document.createElement('script');
-    script.src = 'family/menu-requests.js?v=3';
+    script.src = 'family/menu-requests.js?v=4';
     famMenuLoading = new Promise((resolve, reject) => {
       const timeout = setTimeout(reject, 10000);
       script.onload = () => { clearTimeout(timeout); resolve(); };
@@ -4512,7 +4512,7 @@ window.JAPANESE_ONLY = true;
     const pending = famMenu.pendingInvite(r.id);
     if (pending) {
       // 戻って開き直した場合も、再発行が終わるまで旧URLやQRを表示しない。
-      v.innerHTML = '<p class="sub" role="status">招待URLを作り直しています…</p>';
+      v.innerHTML = '<p class="sub" role="status">招待URLを確認しています…</p>';
       return famMenu.run({
         request: () => pending,
         success: () => { toast('新しい招待URLにしました'); famShow('invite', r, false); },

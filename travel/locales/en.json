@@ -45,5 +45,73 @@
       "clock": "Clock tower",
       "bus": "Buses"
     }
+  },
+  "GR-サントリーニ島": {
+    "teaser": "The sun slowly slips towards the blue sea.",
+    "postcard": "Sitting on a white wall, I can see the sea beyond the blue rooftops. As the sun sets, the white houses take on a soft pink glow. I think I’ll stay a little longer in this colour.",
+    "discovery": "The village of Oia stretches along the rim of a caldera, a great hollow formed by volcanic activity.",
+    "illustrationAlt": "A long-tailed tit watches the sunset among Santorini’s white houses and blue domes.",
+    "stampAlt": "A Santorini stamp with a long-tailed tit enjoying the sunset above the Aegean Sea.",
+    "credit": "Visit Greece",
+    "links": {
+      "caldera": "Oia and the caldera"
+    }
+  },
+  "IT-ヴェネツィア": {
+    "teaser": "A little black boat glides across the water.",
+    "postcard": "Gently rocked by the gondola, I fold my map. The houses reflected on the water ripple as the boat passes. Until we slip beneath the next bridge, it feels quite all right not to know where we’re going.",
+    "discovery": "Venetian gondolas are asymmetrical, a shape adapted to the gondolier steering with a single oar from the stern.",
+    "illustrationAlt": "A Japanese flying squirrel enjoys the canal-side buildings from a gondola.",
+    "stampAlt": "A Venice stamp showing a Japanese flying squirrel riding a gondola.",
+    "credit": "Venice tourism",
+    "links": {
+      "gondola": "The shape of a gondola"
+    }
+  },
+  "TR-カッパドキア": {
+    "teaser": "Balloons rise with the morning light.",
+    "postcard": "Peering over the balloon basket, I see pointed rocks catching the morning light. More colourful balloons drift in the distance. For a little while, I watch the valley taking on a different shape from the one I saw on the ground.",
+    "discovery": "Cappadocia’s rock pillars, known as fairy chimneys, were shaped over time by erosion of the volcanic landscape.",
+    "illustrationAlt": "A tanuki looks out from a balloon basket over Cappadocia’s rock formations at dawn.",
+    "stampAlt": "A Cappadocia stamp featuring a travelling tanuki, rock formations and colourful balloons.",
+    "credit": "Go Türkiye · UNESCO",
+    "links": {
+      "balloons": "Morning balloon flights",
+      "rocks": "The rock formations"
+    }
+  },
+  "BO-ウユニ": {
+    "teaser": "Another sky beneath your feet.",
+    "postcard": "After the rain, the sky is reflected in the salt flats of Uyuni. I point my camera at a cloud with another cloud beneath it. As I gently move a paw, little ripples spread across the sky at my feet.",
+    "discovery": "Uyuni, the world’s largest salt flat, can resemble a vast mirror when water collects during the rainy season.",
+    "illustrationAlt": "An Iriomote cat holds a camera on the sky-reflecting Uyuni salt flat.",
+    "stampAlt": "An Uyuni stamp showing an Iriomote cat taking photographs on the mirror-like salt flat.",
+    "credit": "NASA Earth Observatory",
+    "links": {
+      "salt": "Salar de Uyuni"
+    }
+  },
+  "JP-那覇": {
+    "teaser": "Meet a little guardian on a lane of red-tiled roofs.",
+    "postcard": "Walking along the stone paving in Shuri, I notice the colours of red roof tiles and flowers. Beside a stone wall sits a shisa. After looking at each other for a moment, I feel like taking a little guardian home in my travel journal.",
+    "discovery": "Okinawan shisa are placed on roofs, gates and stone walls, where they traditionally protect homes and communities.",
+    "illustrationAlt": "A Yanbaru rail looks up at a shisa among Shuri’s red tiles, flowers and stone paving in Naha.",
+    "stampAlt": "A Naha stamp with a travelling Yanbaru rail, red-tiled roofs and a shisa.",
+    "credit": "City of Naha · Shimakutuba Juku",
+    "links": {
+      "shuri": "Shuri’s stone-paved road",
+      "shisa": "The culture of shisa"
+    }
+  },
+  "FI-ロヴァニエミ": {
+    "teaser": "A small gift from a snowy village to someone far away.",
+    "postcard": "The snow makes a little sound beneath my feet. Looking at the lit-up wooden houses, I hold my parcel close. From the post office at the Arctic Circle, I hope I can send a little of this warmth to someone far away.",
+    "discovery": "Letters sent from Santa Claus’ Main Post Office in Rovaniemi’s Santa Claus Village receive a special Arctic Circle postmark.",
+    "illustrationAlt": "A Japanese hare holds a small gift among snowy wooden cabins in Rovaniemi.",
+    "stampAlt": "A Rovaniemi stamp showing a Japanese hare carrying a gift amid snow and glowing cabins.",
+    "credit": "Visit Rovaniemi",
+    "links": {
+      "post": "Santa Claus’ Main Post Office"
+    }
   }
 }

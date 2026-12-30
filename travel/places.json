@@ -37,5 +37,61 @@
       "clock": "https://www.parliament.uk/about/living-heritage/building/palace/architecture/palacestructure/towers-of-parliament/",
       "bus": "https://www.visitlondon.com/traveller-information/getting-around-london/london-bus"
     }
+  },
+  {
+    "id": "GR-サントリーニ島",
+    "ready": true,
+    "illustration": "illustrations/santorini.png",
+    "stamp": "stamps/santorini-stamp.webp",
+    "sources": {
+      "caldera": "https://www.visitgreece.gr/en/routes/santorini-sunset-overlooking-the-caldera"
+    }
+  },
+  {
+    "id": "IT-ヴェネツィア",
+    "ready": true,
+    "illustration": "illustrations/venice.png",
+    "stamp": "stamps/venice-stamp.webp",
+    "sources": {
+      "gondola": "https://www.venice-tourism.com/en/curiosities/squeri-venice-places-where-gondolas-born"
+    }
+  },
+  {
+    "id": "TR-カッパドキア",
+    "ready": true,
+    "illustration": "illustrations/cappadocia.png",
+    "stamp": "stamps/cappadocia-stamp.webp",
+    "sources": {
+      "balloons": "https://goturkiye.com/nevsehir/48-hours",
+      "rocks": "https://whc.unesco.org/en/list/0357/"
+    }
+  },
+  {
+    "id": "BO-ウユニ",
+    "ready": true,
+    "illustration": "illustrations/uyuni.png",
+    "stamp": "stamps/uyuni-stamp.webp",
+    "sources": {
+      "salt": "https://science.nasa.gov/earth/earth-observatory/lithium-harvesting-at-salar-de-uyuni-144976/"
+    }
+  },
+  {
+    "id": "JP-那覇",
+    "ready": true,
+    "illustration": "illustrations/naha.png",
+    "stamp": "stamps/naha-stamp.webp",
+    "sources": {
+      "shuri": "https://www.city.naha.okinawa.jp/kankou-bunka/kankou/1003485/1003489.html",
+      "shisa": "https://www.okinawa.bunkaju.jp/en/gallery/culture002/"
+    }
+  },
+  {
+    "id": "FI-ロヴァニエミ",
+    "ready": true,
+    "illustration": "illustrations/rovaniemi.png",
+    "stamp": "stamps/rovaniemi-stamp.webp",
+    "sources": {
+      "post": "https://www.visitrovaniemi.fi/attraction/santa-claus-main-post-office/"
+    }
   }
 ]

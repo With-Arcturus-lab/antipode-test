@@ -1329,8 +1329,9 @@ Antipode の動物原画と既存の絵はがき（東京・ロンドン）、�
 - 場所ID　HU-ブダペスト　ヤンバルクイナ　切手表記 BUDAPEST
 - [絵はがき](illustrations/budapest.png)（172,266 バイト）　原画 1839 × 855 px。朝の市場で、木箱に乗ったヤンバルクイナが軒先の赤いパプリカを見上げる。
 - [切手](stamps/budapest-stamp.webp)（117,094 バイト）　原画 1254 × 1254 px。ヤンバルクイナのくちばしと赤いパプリカの先が向かい合うブダペストの切手。
-- 旅先の出典　[ブダペスト市「中央市場の特産品展示」](https://archiv.budapest.hu/Lapok/Megny%C3%ADlt-a-Hungarikum-utca-a-budapesti-K%C3%B6zponti-V%C3%A1s%C3%A1rcsarnokban.aspx)
-- 制作時の確認　市の記録に中央市場のパプリカの展示がある。市場運営会社はサイトの写真・文章の再利用に事前の書面許可を要求。架空の青果店にし、固有の屋根、陳列、認証マーク、包装を描かない。　[市の市場紹介](https://archiv.budapest.hu/Lapok/Megny%C3%ADlt-a-Hungarikum-utca-a-budapesti-K%C3%B6zponti-V%C3%A1s%C3%A1rcsarnokban.aspx) ・ [市場運営会社の利用条件](https://piaconline.hu/impresszum/)
+- 旅先の出典　[ブダペスト中央市場「Hungarikum utca」](https://piaconline.hu/nagycsarnok-rendezvenyek/hungarikum-utca/)
+- 出典の更新（2026-12-31）　旧市アーカイブのページを開けなかったため、カロチャとセゲドの両産地のパプリカ展示を確認できる市場の公式案内に変更した。
+- 制作時の確認　中央市場でのパプリカの展示を題材にした。市場運営会社はサイトの写真・文章の再利用に事前の書面許可を要求。架空の青果店にし、固有の屋根、陳列、認証マーク、包装を描かない。　[市場運営会社の利用条件](https://piaconline.hu/impresszum/)
 
 ### マドリード
 

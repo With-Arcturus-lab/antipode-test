@@ -179,5 +179,95 @@
     "links": {
       "steam": "The TSS Earnslaw steamship"
     }
+  },
+  "EG-カイロ": {
+    "teaser": "Sail down the Nile at sunset.",
+    "postcard": "The lantern above me sways each time the sail fills with wind. A white sail crosses the golden path on the Nile. Shall we sit here together until the sun goes down?",
+    "discovery": "A traditional sailing boat on the Nile is called a felucca.",
+    "illustrationAlt": "A Japanese hare sits on a red cushion aboard a felucca, looking across the Nile towards Cairo Tower at sunset.",
+    "stampAlt": "A Cairo stamp with a Japanese hare in the bow of a felucca.",
+    "credit": "Experience Egypt",
+    "links": {
+      "nile": "Cairo and Giza"
+    }
+  },
+  "KE-ナイロビ": {
+    "teaser": "Look beyond the giraffes for the city skyline.",
+    "postcard": "One long neck, then another, above the morning grass. When I lowered my binoculars, I spotted a city far beyond the giraffes. I wonder if anyone in those tall buildings can see me.",
+    "discovery": "Nairobi National Park is about ten kilometres from the city centre.",
+    "illustrationAlt": "An Iriomote cat holds binoculars on a rocky ledge facing giraffes and the distant Nairobi skyline.",
+    "stampAlt": "A Nairobi stamp showing an Iriomote cat with binoculars and a giraffe.",
+    "credit": "Kenya Wildlife Service",
+    "links": {
+      "park": "Nairobi National Park"
+    }
+  },
+  "AU-ウルル": {
+    "teaser": "Watch for the first star as Uluru turns red.",
+    "postcard": "Every time I lift my camera, the rock has turned a different shade of red. What colour will it be next? As I waited, the first star came out.",
+    "discovery": "The colours of Uluru appear to change as the light shifts at sunrise and sunset.",
+    "illustrationAlt": "A Japanese raccoon dog with a camera stands on a red dirt path looking towards Uluru at dusk.",
+    "stampAlt": "An Uluru stamp with a raccoon dog, a glowing red rock and the first star.",
+    "credit": "Parks Australia",
+    "links": {
+      "sunset": "Sunrise and sunset at Uluru"
+    }
+  },
+  "PF-タヒチ": {
+    "teaser": "Chase the foam along a black sand beach.",
+    "postcard": "One step back when the white foam comes close. Two steps forwards as the wave slips away. The reflection of my hat on the black sand comes along too.",
+    "discovery": "Taharuʻu Beach in Papara on the island of Tahiti has black sand.",
+    "illustrationAlt": "An Okinawa rail in a sun hat walks along a black sand beach between green mountains and the blue sea.",
+    "stampAlt": "A Tahiti stamp with a breaking wave, a red hibiscus and an Okinawa rail in a hat.",
+    "credit": "Tahiti Tourisme",
+    "links": {
+      "beach": "Taharuʻu Beach"
+    }
+  },
+  "CU-ハバナ": {
+    "teaser": "Ride in a pink car beside the sea.",
+    "postcard": "Off we go in a pink car along the seafront. A yellow house, a blue one, a balcony full of flowers. I kept turning round for another look and nearly lost my hat!",
+    "discovery": "In Havana, a big classic car is sometimes called an almendrón.",
+    "illustrationAlt": "A Japanese dormouse wearing a hat rides in a pink convertible along the Havana seafront.",
+    "stampAlt": "A Havana stamp with a dormouse peering over the door of a pink convertible.",
+    "credit": "Cuba Travel",
+    "links": {
+      "cars": "Getting around Havana"
+    }
+  },
+  "PE-クスコ": {
+    "teaser": "Follow the cobbles past colourful woven cloth.",
+    "postcard": "I spread out my map and took a break on a red blanket. It looks like the square is straight down the hill. But that narrow lane below the blue window looks tempting too.",
+    "discovery": "A stone with twelve angles fits into a wall in the historic centre of Cusco.",
+    "illustrationAlt": "An Iriomote cat studies a map on a woven blanket overlooking the rooftops and square of Cusco.",
+    "stampAlt": "A Cusco stamp with an Iriomote cat reading a map by a textile stall.",
+    "credit": "Peru Travel",
+    "links": {
+      "centre": "Historic centre of Cusco"
+    }
+  },
+  "AR-イグアスの滝": {
+    "teaser": "Spot a rainbow in the spray of the falls.",
+    "postcard": "I can feel the roar of the falls deep in my chest. Tiny drops of water land on my bag, one by one. When I look up, a rainbow stretches across the white spray.",
+    "discovery": "Sunlight can make rainbows appear in the spray at Iguazú Falls.",
+    "illustrationAlt": "An Okinawa rail with a satchel pauses on a viewing deck overlooking a rainbow and cascades surrounded by forest.",
+    "stampAlt": "An Iguazú Falls stamp with an Okinawa rail looking towards a rainbow.",
+    "credit": "Visit Argentina",
+    "links": {
+      "falls": "Iguazú National Park"
+    }
+  },
+  "AQ-昭和基地": {
+    "teaser": "A postcard from Antarctica under the southern lights.",
+    "postcard": "I had just written “There’s a green ribbon in the sky” when I looked out of the window again. It’s grown longer! I’ll draw it right to the edge of this postcard for you.",
+    "discovery": "Syowa Station in Antarctica has a branch of Tokyo’s Ginza Post Office.",
+    "illustrationAlt": "A Japanese dormouse holds a postcard between a lamp and a steaming mug as the southern lights glow above Syowa Station.",
+    "stampAlt": "A Syowa Station stamp with a dormouse holding a postcard by the window beneath the aurora.",
+    "credit": "Japan Post / National Institute of Polar Research",
+    "links": {
+      "mail": "Syowa Station post office (PDF)",
+      "aurora": "Observing the aurora",
+      "station": "Syowa Station"
+    }
   }
 }

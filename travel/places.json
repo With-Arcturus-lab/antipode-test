@@ -147,5 +147,79 @@
     "sources": {
       "steam": "https://www.queenstownnz.co.nz/stories/post/things-you-may-not-know-about-the-tss-earnslaw/"
     }
+  },
+  {
+    "id": "EG-カイロ",
+    "ready": true,
+    "illustration": "illustrations/cairo.png",
+    "stamp": "stamps/cairo-stamp.webp",
+    "sources": {
+      "nile": "https://www.experienceegypt.eg/en/city/1/le-caire-et-gizeh"
+    }
+  },
+  {
+    "id": "KE-ナイロビ",
+    "ready": true,
+    "illustration": "illustrations/nairobi.png",
+    "stamp": "stamps/nairobi-stamp.webp",
+    "sources": {
+      "park": "https://kws.go.ke/park/nairobi-national-park/"
+    }
+  },
+  {
+    "id": "AU-ウルル",
+    "ready": true,
+    "illustration": "illustrations/uluru.png",
+    "stamp": "stamps/uluru-stamp.webp",
+    "sources": {
+      "sunset": "https://uluru.gov.au/things-do/activities/sunrise-sunset/"
+    }
+  },
+  {
+    "id": "PF-タヒチ",
+    "ready": true,
+    "illustration": "illustrations/tahiti.png",
+    "stamp": "stamps/tahiti-stamp.webp",
+    "sources": {
+      "beach": "https://www.tahititourisme.com/natural-heritage/taharuu-beach/"
+    }
+  },
+  {
+    "id": "CU-ハバナ",
+    "ready": true,
+    "illustration": "illustrations/havana.png",
+    "stamp": "stamps/havana-stamp.webp",
+    "sources": {
+      "cars": "https://www.cuba.travel/destinos/la-habana/transporte"
+    }
+  },
+  {
+    "id": "PE-クスコ",
+    "ready": true,
+    "illustration": "illustrations/cusco.png",
+    "stamp": "stamps/cusco-stamp.webp",
+    "sources": {
+      "centre": "https://www.peru.travel/experiences/city-tour-in-cusco-s-historic-center"
+    }
+  },
+  {
+    "id": "AR-イグアスの滝",
+    "ready": true,
+    "illustration": "illustrations/iguazu.png",
+    "stamp": "stamps/iguazu-stamp.webp",
+    "sources": {
+      "falls": "https://www.argentina.travel/en/news/ultimate-guide-for-a-getaway-in-the-iguazu-national-park"
+    }
+  },
+  {
+    "id": "AQ-昭和基地",
+    "ready": true,
+    "illustration": "illustrations/syowa.png",
+    "stamp": "stamps/syowa-stamp.webp",
+    "sources": {
+      "mail": "https://www.post.japanpost.jp/notification/pressrelease/2024/03_tokyo/1017_01_02.pdf",
+      "aurora": "https://nipr-blog.nipr.ac.jp/jare/20261007post-758.html",
+      "station": "https://www.nipr.ac.jp/antarctic/english/jarestations/"
+    }
   }
 ]

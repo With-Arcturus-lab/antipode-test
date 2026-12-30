@@ -329,5 +329,95 @@
     "sources": {
       "swan": "https://australian.museum/learn/animals/birds/black-swan/"
     }
+  },
+  {
+    "id": "KR-ソウル",
+    "ready": true,
+    "illustration": "illustrations/seoul.png",
+    "stamp": "stamps/seoul-stamp.webp",
+    "sources": {
+      "ginkgo": "https://english.seoul.go.kr/deoksugung-stonewall-walkway/"
+    }
+  },
+  {
+    "id": "GL-ヌーク",
+    "ready": true,
+    "illustration": "illustrations/nuuk.png",
+    "stamp": "stamps/nuuk-stamp.webp",
+    "sources": {
+      "fjord": "https://traveltrade.visitgreenland.com/wp-content/uploads/2023/04/182-185_OffGrid-Nuuk_GCv3.pdf#page=1"
+    }
+  },
+  {
+    "id": "NL-アムステルダム",
+    "ready": true,
+    "illustration": "illustrations/amsterdam.png",
+    "stamp": "stamps/amsterdam-stamp.webp",
+    "sources": {
+      "bridges": "https://www.iamsterdam.com/en/see-and-do/attractions-and-sights/bridges-of-amsterdam"
+    }
+  },
+  {
+    "id": "FJ-ナンディ",
+    "ready": true,
+    "illustration": "illustrations/nadi.png",
+    "stamp": "stamps/nadi-stamp.webp",
+    "sources": {
+      "fruit": "https://www.fiji.travel/things-to-do/restaurants-cafes/vegan-vegetarian-in-fiji"
+    }
+  },
+  {
+    "id": "TH-バンコク",
+    "ready": true,
+    "illustration": "illustrations/bangkok.png",
+    "stamp": "stamps/bangkok-stamp.webp",
+    "sources": {
+      "tuktuk": "https://www.tourismthailand.org/Articles/plan-your-trip-around-thailand"
+    }
+  },
+  {
+    "id": "AR-ブエノスアイレス",
+    "ready": true,
+    "illustration": "illustrations/buenosaires.png",
+    "stamp": "stamps/buenosaires-stamp.webp",
+    "sources": {
+      "jacaranda": "https://turismo.buenosaires.gob.ar/en/atractivo/800am-stroll-through-chacarita"
+    }
+  },
+  {
+    "id": "MG-アンタナナリボ",
+    "ready": true,
+    "illustration": "illustrations/antananarivo.png",
+    "stamp": "stamps/antananarivo-stamp.webp",
+    "sources": {
+      "rice": "https://www.cirad.fr/en/cirad-news/news/2019/science/antananarivo-ville-cultivee"
+    }
+  },
+  {
+    "id": "US-ニューオーリンズ",
+    "ready": true,
+    "illustration": "illustrations/neworleans.png",
+    "stamp": "stamps/neworleans-stamp.webp",
+    "sources": {
+      "brass": "https://www.neworleans.com/things-to-do/music/new-orleans-music-a-z/"
+    }
+  },
+  {
+    "id": "NP-カトマンズ",
+    "ready": true,
+    "illustration": "illustrations/kathmandu.png",
+    "stamp": "stamps/kathmandu-stamp.webp",
+    "sources": {
+      "kites": "https://kathmandupost.com/national/2024/10/03/kites-over-kathmandu-sky"
+    }
+  },
+  {
+    "id": "TR-イスタンブール",
+    "ready": true,
+    "illustration": "illustrations/istanbul.png",
+    "stamp": "stamps/istanbul-stamp.webp",
+    "sources": {
+      "ferries": "https://goturkiye.com/blog/istanbul-city-of-endless-nights"
+    }
   }
 ]

@@ -511,5 +511,115 @@
     "links": {
       "ferries": "Ferries and gulls on the Bosphorus"
     }
+  },
+  "JP-大阪": {
+    "teaser": "Cool enough yet?",
+    "postcard": "I bought a tray of piping hot takoyaki by the canal in Osaka. One, two, three… I tried counting the lanterns in the water while I waited. Then I caught a whiff of the sauce and took a bite. Ouch!",
+    "discovery": "In Osaka, dishes made with flour, including takoyaki and okonomiyaki, are known as konamon.",
+    "illustrationAlt": "On a red bench by an Osaka canal after the rain, a tanuki squeezes its eyes shut and holds a tray of takoyaki.",
+    "stampAlt": "Osaka stamp with a tanuki holding steaming takoyaki near a red bridge and lanterns.",
+    "credit": "Discover Osaka",
+    "links": {
+      "konamon": "Flour dishes in Osaka"
+    }
+  },
+  "TW-台北": {
+    "teaser": "Where did the last pearl go?",
+    "postcard": "At a night market in Taipei I bought a milk tea so big I could barely get both paws round it. When I move my straw to the right, the last tapioca pearl rolls left. When I go left, it goes right. Quick little thing!",
+    "discovery": "Milk tea with chewy tapioca pearls is a favourite drink in Taipei.",
+    "illustrationAlt": "A flying squirrel on a green stool hugs a big cup of bubble tea at dusk in a Taipei night market.",
+    "stampAlt": "Taipei stamp with a flying squirrel holding bubble tea by a striped awning and a fruit stall.",
+    "credit": "Taipei City Government",
+    "links": {
+      "bubbleTea": "A Taster’s Guide to Taipei"
+    }
+  },
+  "AE-ドバイ": {
+    "teaser": "A little path in the sand.",
+    "postcard": "I looked back on a dune outside Dubai and saw my footprints stretching all the way down the slope. See the bit where they go crooked? That’s where I turned to watch the sunset as I walked.",
+    "discovery": "The Lahbab Desert near Dubai is known for its dunes of red sand.",
+    "illustrationAlt": "An Okinawa rail looks back at its tracks on the red dunes outside Dubai as the sun sinks low.",
+    "stampAlt": "Dubai stamp with a trail of bird tracks leading to an Okinawa rail on sunset dunes.",
+    "credit": "Visit Dubai",
+    "links": {
+      "lahbab": "Camping in the Lahbab Desert"
+    }
+  },
+  "FI-ヘルシンキ": {
+    "teaser": "Islands in the window.",
+    "postcard": "I can see little islands from the sauna in Helsinki. Every time the window steamed up, I rubbed a circle in it with my paw. Now there’s a little round window for every island in the sea.",
+    "discovery": "Helsinki has a number of seaside saunas along its Baltic coast.",
+    "illustrationAlt": "A dormouse with a folded towel on its head closes its eyes in a wooden Helsinki sauna overlooking the sea and islands.",
+    "stampAlt": "Helsinki stamp with a dormouse relaxing beside a wooden bucket in a seaside sauna.",
+    "credit": "My Helsinki",
+    "links": {
+      "sauna": "Saunas by the sea"
+    }
+  },
+  "FR-ニース": {
+    "teaser": "White and round, with one small difference.",
+    "postcard": "I’m playing hide-and-seek among the round white pebbles on the beach in Nice. Can you spot me? Wait for a wave to tickle my toes. Only one of the pebbles will jump!",
+    "discovery": "Smooth, round pebbles cover the beaches of the Baie des Anges in Nice.",
+    "illustrationAlt": "A long-tailed tit basks among white pebbles on the curving beach beside the blue sea in Nice.",
+    "stampAlt": "Nice stamp with a long-tailed tit nestled among round pebbles by a blue and white parasol.",
+    "credit": "Nice Côte d’Azur Tourist Office",
+    "links": {
+      "pebbles": "The seafront in Nice"
+    }
+  },
+  "US-シアトル": {
+    "teaser": "Percussion on the pier.",
+    "postcard": "I watched a white ferry sail away from a pier in Seattle. The rain went pit-a-pat on my hood, then the ferry joined in with a long, low toot. Today my yellow raincoat became a musical instrument.",
+    "discovery": "A ferry crosses Puget Sound from Seattle to Bainbridge Island.",
+    "illustrationAlt": "From a rainy pier in Seattle, an Okinawa rail in a yellow raincoat watches a white ferry with snowy peaks beyond.",
+    "stampAlt": "Seattle stamp with an Okinawa rail in a yellow hood on a wet pier and a white ferry offshore.",
+    "credit": "Washington State Department of Transportation",
+    "links": {
+      "ferry": "Ferry routes"
+    }
+  },
+  "CA-ケベック・シティー": {
+    "teaser": "Round and round in the snow.",
+    "postcard": "In Québec City I wound a line of amber syrup round a wooden stick in the snow. The first bite was cold, then came the sweetness. Even the tips of my whiskers smell of maple now.",
+    "discovery": "In Québec City you can try maple taffy made by cooling hot maple syrup on snow.",
+    "illustrationAlt": "An Iriomote cat holds a stick of maple taffy by a stall on a snowy slope in Québec City.",
+    "stampAlt": "Québec City stamp with a smiling Iriomote cat holding maple taffy on a snowy, lamplit street.",
+    "credit": "Destination Québec cité",
+    "links": {
+      "taffy": "Maple taffy on snow"
+    }
+  },
+  "SN-ダカール": {
+    "teaser": "A piece of sunset.",
+    "postcard": "When the waves drew back on the beach in Dakar, they left a pink shell behind. A single fishing boat was out at sea. Long after the sun slipped below the water, a little bit of sunset lingered in the folds of the shell.",
+    "discovery": "At Yoff Tonghor beach in Dakar, fishing boats return to shore in the late afternoon.",
+    "illustrationAlt": "On a Dakar beach at sunset a long-tailed tit peers at a pink shell, with a tiny fishing boat on the horizon.",
+    "stampAlt": "Dakar stamp with a long-tailed tit discovering a shell on the sand, a setting sun and a distant fishing boat.",
+    "credit": "Valérie Dubois / Hans Lucas",
+    "links": {
+      "fishing": "Return from fishing in Dakar"
+    }
+  },
+  "AR-ウシュアイア": {
+    "teaser": "The wind wins.",
+    "postcard": "Hello from the shore in Ushuaia! A gust sent my scarf and all the grass at my feet streaming sideways. I tried to wave to you, but my scarf gave you a much bigger wave.",
+    "discovery": "Ushuaia stands on the shore of the Beagle Channel, near the southern tip of South America.",
+    "illustrationAlt": "On the windy shore in Ushuaia, a flying squirrel’s orange scarf streams in the wind above the grass, with snowy mountains beyond.",
+    "stampAlt": "Ushuaia stamp with a flying squirrel squeezing its eyes shut as its scarf flutters by the channel and snow-capped mountains.",
+    "credit": "Ushuaia Tourism Office",
+    "links": {
+      "beagle": "Beagle Channel"
+    }
+  },
+  "AU-ケアンズ": {
+    "teaser": "I can’t move my ears just now.",
+    "postcard": "A blue butterfly landed on the tip of my ear in the forest near Cairns. I wanted to see that blue for myself. I peeked into the creek and there, on my ear in the water, was a tiny piece of sky.",
+    "discovery": "There are many waterfalls and rainforest streams within easy reach of Cairns.",
+    "illustrationAlt": "A blue butterfly rests on the ear of a hare sitting on a rock by a waterfall in the rainforest near Cairns.",
+    "stampAlt": "Cairns stamp with a blue butterfly perched on a hare’s ear by a waterfall in a green forest.",
+    "credit": "Tourism Tropical North Queensland",
+    "links": {
+      "rainforest": "Waterfalls near Cairns"
+    }
   }
 }

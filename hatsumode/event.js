@@ -1,0 +1,235 @@
+'use strict';
+// 初詣の入口・参拝先・記録・共有。準備中に閉じた画面へ遅れて戻らないようにする。
+window.mountHatsumode = function ({ animal, owner, bell, preview }) {
+  const h = window.Hatsumode, art = window.HatsumodeArt;
+  if (!h || !art || !window.createHatsumodeVisit || !window.HTMLDialogElement) return;
+  const visit = window.createHatsumodeVisit({ bell });
+  const room = document.getElementById('roomEma'), records = document.getElementById('pastEma');
+  const day = () => h.today(preview);
+  const storageKey = () => (preview ? 'antipode-ema-preview-' : 'antipode-ema-') + owner();
+  const dialog = document.createElement('dialog');
+  dialog.id = 'hatsumode';
+  document.body.append(dialog);
+  let downloadUrl, back, fromRecords, generation = 0;
+  let listScroll = 0;
+  function refresh() { room.hidden = !h.available(day()); }
+  function cleanup() {
+    generation++;
+    visit.stop();
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    downloadUrl = null;
+  }
+  function close() {
+    cleanup();
+    dialog.close();
+    dialog.replaceChildren();
+  }
+  function reset() {
+    if (dialog.open) close();
+    try {
+      localStorage.removeItem('antipode-ema-' + owner());
+      localStorage.removeItem('antipode-ema-preview-' + owner());
+    } catch {}
+  }
+  function el(tag, cls, text) {
+    const x = document.createElement(tag);
+    if (cls) x.className = cls;
+    if (text) x.textContent = text;
+    return x;
+  }
+  function button(text, action, cls) {
+    const b = el('button',cls,text);
+    b.type = 'button';
+    b.onclick = action;
+    return b;
+  }
+  function screen(title, previous, kind = '') {
+    cleanup();
+    back = previous;
+    const header = el('header');
+    const x = button('×',close);
+    x.setAttribute('aria-label','閉じる');
+    const heading = el('h2','',title);
+    heading.tabIndex = -1;
+    header.append(back ? button('‹ 戻る',back) : el('span'),heading,x);
+    const body = el('div','hm-body');
+    dialog.className = kind;
+    dialog.setAttribute('aria-label',title);
+    dialog.replaceChildren(header,body);
+    if (preview) header.append(el('small','hm-preview','元日プレビュー'));
+    if (!dialog.open) dialog.showModal();
+    heading.focus({preventScroll:true});
+    return body;
+  }
+  const hint = text => el('p','hm-note',text);
+  function home() {
+    const b = screen('星空の初詣',null,'hm-home');
+    b.append(el('div','hm-night'),el('p','hm-period','一月一日 〜 十五日'),
+      el('p','hm-lead','遠くのあの場所に向かって、\nそっと、今年の願いを。'));
+    if (h.available(day())) b.append(button('お参りにいく',list,'hm-main'));
+    else b.append(hint('今年のお参りはおしまいです。また来年。'));
+    b.append(button('これまでの絵馬を見る',album,'hm-link'));
+  }
+  function history() {
+    try { return h.read(localStorage, storageKey()); } catch { return null; }
+  }
+  function thumbnail(p) {
+    const canvas = el('canvas','hm-view');
+    canvas.width = 468; canvas.height = 232;
+    canvas.setAttribute('aria-hidden','true');
+    art.load('places').then(img => art.view(canvas.getContext('2d'),img,p.tile,0,0,468,232))
+      .catch(() => { canvas.hidden = true; });
+    return canvas;
+  }
+  function list() {
+    if (!h.available(day())) return home();
+    const b = screen('お参りにいく',home);
+    const year = day().getFullYear();
+    const got = new Set((history() || []).filter(r => r.year === year).map(r => r.id));
+    b.append(hint('お参りする場所を選んでね'));
+    for (const p of h.places) {
+      const row = button('',() => { listScroll = b.scrollTop; detail(p); },'hm-row');
+      const words = el('span','',p.name);
+      words.prepend(el('small','',p.area));
+      row.append(thumbnail(p),words,el('small','',got.has(p.id) ? '参拝済' : '›'));
+      b.append(row);
+    }
+    b.scrollTop = listScroll;
+  }
+  function detail(p, error) {
+    const b = screen(p.name,list);
+    b.append(thumbnail(p),el('p','hm-period',p.area + (p.id === 'ise' ? '　内宮' : '')),
+      el('p','hm-about',p.about),hint('この先で位置情報とコンパスを使います。\n今いる場所は絵馬に残りません。'));
+    if (error) {
+      const note = el('p','hm-error',error);
+      note.setAttribute('role','alert');
+      b.append(note);
+    }
+    b.append(button('この場所を向く',() => pray(p),'hm-main'));
+    const old = (history() || []).find(e => e.id === p.id && e.year === day().getFullYear());
+    if (old) b.append(button('今年の絵馬を見る',()=>showEma(old,()=>detail(p)),'hm-link'));
+  }
+  function pray(p) {
+    if (!h.available(day())) return home();
+    const chosen = animal(), name = storageKey();
+    const b = screen(p.name,() => detail(p),'hm-approach');
+    const stage = el('div','hm-stage');
+    const line = el('p','hm-direction','今いる場所を確認しています…');
+    line.setAttribute('role','status');
+    const pad = el('div','hm-turn','左右にスワイプ・ドラッグ / ← →');
+    pad.hidden = true;
+    pad.tabIndex = 0;
+    pad.setAttribute('role','slider');
+    pad.setAttribute('aria-label','向いている方角');
+    pad.setAttribute('aria-valuemin','0');
+    pad.setAttribute('aria-valuemax','359');
+    pad.setAttribute('aria-valuenow','0');
+    const pet = el('canvas','hm-pet');
+    pet.width = pet.height = 256;
+    const compass = el('div','hm-compass');
+    compass.append(el('i','hm-bead'));
+    const sparks = el('div','hm-sparks');
+    for (let i=0; i<12; i++) {
+      const star = el('i','',i%3===0 ? '✦' : '·');
+      star.style.left = (20+i*17%60)+'%';
+      star.style.animationDelay = (i*.2)+'s';
+      sparks.append(star);
+    }
+    sparks.setAttribute('aria-hidden','true');
+    stage.append(el('div','hm-snow'),pet,sparks,line,compass,pad);
+    b.append(stage);
+    visit.start(stage,p,chosen,() => {
+      const date = day();
+      if (!h.available(date) || name !== storageKey()) return home();
+      let result;
+      try { result = h.receive(localStorage,name,date,p.id,chosen); }
+      catch {
+        // 保存できないときも画像だけは持ち帰れる。
+        return showEma({ id:p.id, animal:chosen, year:date.getFullYear(), day:date.getDate() },list,
+          '端末に記録できませんでした。画像を保存してね。');
+      }
+      if (!result) return home();
+      showEma(result.entry,list,result.repeat ? '今年の絵馬をもう一度。' : 'お参りの記念に、絵馬が届きました。');
+    },error => detail(p,error));
+  }
+
+  function album() {
+    const b = screen('これまでの絵馬',fromRecords ? null : home);
+    const rows = history();
+    if (!rows) return b.append(hint('端末の記録を読み込めませんでした。'));
+    if (!rows.length) return b.append(hint('まだ絵馬はありません。\n1月1日から15日に、窓際の絵馬からお参りできます。'));
+    for (const e of rows) {
+      const p = h.byId.get(e.id);
+      const row = button('',()=>showEma(e,album),'hm-row');
+      const text = el('span','',p.name);
+      text.prepend(el('small','',h.label(e)));
+      row.append(thumbnail(p),text,el('small','','›'));
+      b.append(row);
+    }
+  }
+  async function showEma(entry, previous, note = '') {
+    const place = h.byId.get(entry.id);
+    const b = screen('参拝記念の絵馬',previous,'hm-gift');
+    const stamp = generation;
+    const status = hint('絵馬を準備しています…');
+    status.setAttribute('role','status');
+    b.append(status);
+    try {
+      const canvas = await art.ema(entry);
+      if (stamp !== generation) return;
+      b.prepend(canvas);
+      status.textContent = note || h.label(entry) + '　' + place.name;
+      const blob = await new Promise(done=>canvas.toBlob(done,'image/png'));
+      if (stamp !== generation) return;
+      if (!blob) throw new Error();
+      const filename = 'Antipode-'+entry.year+'-'+place.name+'.png';
+      downloadUrl = URL.createObjectURL(blob);
+      const save = el('a','hm-save','画像を保存');
+      save.href = downloadUrl; save.download = filename;
+      const actions = el('div','hm-actions');
+      actions.append(save,button('Xでシェア',()=>share(actions,entry,blob,filename),'hm-main'));
+      b.append(actions);
+      if (!fromRecords) b.append(button('これまでの絵馬を見る',album,'hm-link'));
+    } catch {
+      if (stamp !== generation) return;
+      status.textContent = '絵馬を準備できませんでした。';
+      b.append(button('もう一度試す',()=>showEma(entry,previous,note),'hm-link'));
+    }
+  }
+  // #51 と同じく、直接共有と画像保存＋Xの投稿画面の両方を用意する。
+  function share(actions,entry,blob,filename) {
+    const text = h.post(entry);
+    const container = actions.parentNode;
+    actions.lastElementChild.remove();
+    const compose = el('a','hm-main','Xへ（文のみ）');
+    compose.href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(text);
+    compose.target = '_blank'; compose.rel = 'noopener noreferrer';
+    actions.append(compose);
+    const note = hint('画像を保存してから、Xの投稿画面で添付してね。');
+    container.insertBefore(el('p','hm-message',text),actions);
+    container.insertBefore(note,actions);
+    try {
+      const files = [new File([blob],filename,{type:'image/png'})];
+      const data = { files,text };
+      if (navigator.share && navigator.canShare?.({files}) && navigator.canShare(data)) {
+        const native = button('画像と文を共有', async () => {
+          native.disabled = true;
+          try { await navigator.share(data); }
+          catch (e) { if (e.name !== 'AbortError') note.textContent = '画像を保存して、Xで添付してね。'; }
+          finally { native.disabled = false; }
+        },'hm-main');
+        container.insertBefore(native,note);
+        note.textContent = '共有先でXを選んでね。画像が付かないときは、保存してから添付できます。';
+        native.focus();
+      } else compose.focus();
+    } catch { compose.focus(); }
+    container.scrollTop = container.scrollHeight;
+  }
+  room.onclick = () => { fromRecords = false; listScroll = 0; home(); };
+  records.hidden = false;
+  records.onclick = () => { fromRecords = true; album(); };
+  dialog.oncancel = e => { e.preventDefault(); if (back) back(); else close(); };
+  window.addEventListener('pagehide', () => { if (dialog.open) close(); });
+  refresh();
+  return { refresh, reset, close };
+};

@@ -39,6 +39,7 @@ window.JAPANESE_ONLY = true;
 <link rel="icon" type="image/png" href="icon_tanuki.png" id="favIcon">
 <link rel="apple-touch-icon" href="icon_tanuki.png" id="touchIcon">
 <link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="hatsumode/event.css?v=1">
 <link rel="stylesheet" id="travelStyle" href="travel/guide.css?v=5">
 </head>
 <body>
@@ -82,6 +83,7 @@ window.JAPANESE_ONLY = true;
   <div class="stage">
     <img class="bg" alt=""><canvas class="bg" data-gif="room" width="540" height="960"></canvas>
     <div id="windowSky" class="spot" style="left:23.1%; top:27.6%; width:55.6%; height:13.5%;"></div>
+    <button id="roomEma" type="button" class="spot tap" hidden aria-label="星空の初詣" title="星空の初詣"><span aria-hidden="true">✦</span></button>
     <div id="roomStar" class="spot tap" title="星の子" style="left:30%; top:25.5%; width:10%; height:6.5%;"><span class="kidStar">✦</span><span class="sign below starSay">星の声が聞こえる。
 待ってるみたい…</span></div>
     <div id="globe" role="button" tabindex="0" aria-label="世界を向く" class="spot tap" data-hint="globe" title="世界を向く" style="left:73%; top:10.4%; width:10.5%; height:7.5%;"><span class="hint"><svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path fill="#3a2a1c" d="M0 0h7v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z"/><path fill="#ffe7b0" d="M1 1h5v1h-1v1h-1v1h-1v-1h-1v-1h-1z"/><path fill="#fff8e6" d="M1 1h2v1h-2z"/></svg></span><span class="twinkle">✦</span><span class="sign below"><b>世界を向く</b><small>街の方角を向いて、スタンプを集める</small></span></div>
@@ -503,6 +505,7 @@ window.JAPANESE_ONLY = true;
       <div><span class="ci">◍</span><b id="totCountries">0</b><small>か国とつながった</small></div>
       <div class="wide"><span class="ci">☕</span><b id="totCoffee">0分</b><small>談話室で過ごした</small><div class="pie" id="totPie"></div></div>
     </div>
+    <button id="pastEma" type="button" class="quiet" hidden>これまでの絵馬を見る</button>
     <div class="calHead"><button class="quiet" id="calPrev">‹</button><span id="calTitle"></span><button class="quiet" id="calNext">›</button></div>
     <div class="calWeek"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
     <div id="calGrid"></div>
@@ -574,6 +577,10 @@ window.JAPANESE_ONLY = true;
 <script src="sensors.js?v=1"></script>
 <script src="scenes.js?v=1"></script>
 <script src="realtime.js?v=1"></script>
+<script src="hatsumode/catalog.js?v=1"></script>
+<script src="hatsumode/art.js?v=1"></script>
+<script src="hatsumode/visit.js?v=1"></script>
+<script src="hatsumode/event.js?v=1"></script>
 <script src="travel/album.js?v=1"></script>
 <script src="travel/catalog.js?v=2"></script>
 <script src="travel/guide.js?v=11"></script>
@@ -850,7 +857,9 @@ window.JAPANESE_ONLY = true;
     for (const cv of document.querySelectorAll('canvas[data-gif]')) await loadGif(cv);
   }
   // 開いたまま日付が変わったら（0時のイベントや、月の変わり目の季節）、背景をその場で入れ替える
+  let hatsumode;
   function bgRefresh() {
+    hatsumode?.refresh();
     sky = calendar.at(new Date(), calendarOptions);
     evRefresh();
     bgImgs();
@@ -4084,6 +4093,7 @@ window.JAPANESE_ONLY = true;
   // ユーザーIDが決まったら、みんなから見た「わたし」をそれにする
   function useAccountId(uid) {
     if (!uid || uid === myId) return;
+    hatsumode?.close();
     myId = uid;   // 通信に使う番号（myKey）は別なので、つなぎ直さなくてよい
     try { localStorage.setItem('antipode-id', uid); } catch (_) {}
     if (channel?.joined) channel.track(presencePayload());
@@ -4099,6 +4109,7 @@ window.JAPANESE_ONLY = true;
 
   // 記録・アカウントの手がかりを、この端末から消す（動物やモードの好みは残す）
   function clearLocalAccount() {
+    hatsumode?.reset();
     newStamps.clear();
     ['antipode-account', 'antipode-history', 'antipode-stamps', 'antipode-imported', 'antipode-secret-shown', 'antipode-id', 'antipode-stats', 'antipode-nick', 'antipode-nick-asked']
       .forEach(k => { try { localStorage.removeItem(k); } catch (_) {} });
@@ -4673,6 +4684,10 @@ window.JAPANESE_ONLY = true;
     enterCoffee('family', room);
   })();
 
+  hatsumode = window.mountHatsumode?.({
+    animal: () => myAnimal, owner: () => tag(myId, 'ema'), bell: starTick,
+    preview: ENV.name === 'test' && params.get('hatsumode') === '2027'
+  });
   if (!window.isSecureContext) $('startNote').textContent = '※ コンパスはHTTPS（鍵マークのURL）でしか使えません。GitHub Pagesで公開してから試してください。';
 })();
 </script>

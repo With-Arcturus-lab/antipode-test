@@ -38,12 +38,15 @@ window.Hatsumode = (() => {
   const label = entry => entry.year + '年1月' + entry.day + '日';
   const byId = new Map(places.map(p => [p.id, p]));
 
+  function valid(r) {
+    return r && byId.has(r.id) && animals.includes(r.animal) &&
+      Number.isInteger(r.year) && r.year >= 2000 && r.year <= 9999 &&
+      Number.isInteger(r.day) && r.day >= 1 && r.day <= 15;
+  }
   function read(storage, name) {
     const records = JSON.parse(storage.getItem(name) || '[]');
     if (!Array.isArray(records)) throw new Error('絵馬の記録を読み込めません');
-    return records.filter(r => r && byId.has(r.id) && animals.includes(r.animal) &&
-      Number.isInteger(r.year) && r.year >= 2000 && r.year <= 9999 &&
-      Number.isInteger(r.day) && r.day >= 1 && r.day <= 15);
+    return records.filter(valid);
   }
   function receive(storage, name, date, id, animal) {
     if (!available(date) || !byId.has(id) || !animals.includes(animal)) return null;
@@ -60,5 +63,5 @@ window.Hatsumode = (() => {
       'の方を向いて、新しい一年の幸せを祈りました。\n\n#Antipode #星空の初詣\nhttps://with-arcturus-lab.github.io/antipode/';
   }
   const offset = (target, heading) => (target - heading + 540) % 360 - 180;
-  return { places, byId, animals, zodiac, available, today, label, read, receive, post, offset };
+  return { places, byId, animals, zodiac, available, today, label, valid, read, receive, post, offset };
 })();

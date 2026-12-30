@@ -308,7 +308,7 @@ window.JAPANESE_ONLY = true;
   <div class="sheet asheet">
     <p class="sheetTitle" id="delTitle">アカウントを消しますか？</p>
     <ul class="delList" id="delList">
-      <li>ユーザーID・記録・スタンプ帳が、すべて消えます</li>
+      <li>ユーザーID・記録・スタンプ帳・絵馬が、すべて消えます</li>
       <li>同じユーザーIDで入っている、ほかの端末からも消えます</li>
       <li>消したあとは、元に戻せません</li>
     </ul>
@@ -577,10 +577,11 @@ window.JAPANESE_ONLY = true;
 <script src="sensors.js?v=1"></script>
 <script src="scenes.js?v=1"></script>
 <script src="realtime.js?v=1"></script>
-<script src="hatsumode/catalog.js?v=1"></script>
+<script src="hatsumode/catalog.js?v=2"></script>
 <script src="hatsumode/art.js?v=1"></script>
 <script src="hatsumode/visit.js?v=1"></script>
-<script src="hatsumode/event.js?v=4"></script>
+<script src="hatsumode/sync.js?v=1"></script>
+<script src="hatsumode/event.js?v=5"></script>
 <script src="travel/album.js?v=1"></script>
 <script src="travel/catalog.js?v=2"></script>
 <script src="travel/guide.js?v=14"></script>
@@ -4093,7 +4094,7 @@ window.JAPANESE_ONLY = true;
   // ユーザーIDが決まったら、みんなから見た「わたし」をそれにする
   function useAccountId(uid) {
     if (!uid || uid === myId) return;
-    hatsumode?.close();
+    hatsumode?.disconnect();
     myId = uid;   // 通信に使う番号（myKey）は別なので、つなぎ直さなくてよい
     try { localStorage.setItem('antipode-id', uid); } catch (_) {}
     if (channel?.joined) channel.track(presencePayload());
@@ -4158,6 +4159,7 @@ window.JAPANESE_ONLY = true;
       if (myAnimal) { if (info.animal !== myAnimal) remote('set_animal', { a: myAnimal }); } else adoptAnimal(info.animal);
       keepNick(info.nickname || '');
       useAccountId(info.user_id);
+      hatsumode?.connected();
       flushQueue();
       await pullRecords();
       renderAcct();
@@ -4315,8 +4317,8 @@ window.JAPANESE_ONLY = true;
     $('delTitle').textContent = acctReady ? 'アカウントを消しますか？' : 'この端末の記録を消しますか？';
     $('acctDelete').textContent = acctReady ? 'アカウントを消す' : 'この端末の記録を消す';
     $('delList').innerHTML = acctReady
-      ? '<li>ユーザーID・記録・スタンプ帳が、すべて消えます</li><li>同じユーザーIDで入っている、ほかの端末からも消えます</li><li>消したあとは、元に戻せません</li>'
-      : '<li>この端末に残っている記録・スタンプ帳が、すべて消えます</li><li>消したあとは、元に戻せません</li>';
+      ? '<li>ユーザーID・記録・スタンプ帳・絵馬が、すべて消えます</li><li>同じユーザーIDで入っている、ほかの端末からも消えます</li><li>消したあとは、元に戻せません</li>'
+      : '<li>この端末に残っている記録・スタンプ帳・絵馬が、すべて消えます</li><li>消したあとは、元に戻せません</li>';
     $('delErr').textContent = '';
     $('delGo').disabled = false; $('delGo').parentElement.classList.remove('hidden');
     $('delAsk').classList.remove('hidden');
@@ -4347,6 +4349,8 @@ window.JAPANESE_ONLY = true;
     if (!acctReady && !wasNo) return 'いまはサーバーにつながっていません';
     try {
       if (wasNo) await ensureSession();
+      // 所属が変わる前に、この端末だけに残っている絵馬を先に送る。
+      if (!wasNo && hatsumode && !await hatsumode.flush()) return '絵馬の同期ができませんでした。通信を確認してから、もう一度お試しください。';
       const r = await rpc('link_device', { u: uid, p: pass });
       if (!r.ok) return r.reason === 'locked' ? 'まちがいが続いたので、10分ほどおいてからためしてね' : 'ユーザーIDか、あいことばがちがうようです';
       saveCred({ userId: r.user_id, pass });
@@ -4356,6 +4360,7 @@ window.JAPANESE_ONLY = true;
       keepNick(r.nickname || '');
       if (scene === 'select' && myAnimal) { setSprite($('roomMe'), myAnimal, 'front'); go('room'); }   // 新しい端末：アカウントの動物で、そのまま部屋へ
       useAccountId(r.user_id);
+      if (!wasNo) hatsumode?.connected();
       await pullRecords();
       if (wasNo) { noAcct = false; accountP = initAccount(); await accountP; }   // この端末の準備（家族の部屋の招待なども、ここで）
       renderAcct();
@@ -4686,6 +4691,8 @@ window.JAPANESE_ONLY = true;
 
   hatsumode = window.mountHatsumode?.({
     animal: () => myAnimal, owner: () => tag(myId, 'ema'), bell: starTick,
+    rpc, testMode: ENV.name === 'test',
+    account: () => acctReady && loadCred()?.userId === myId ? myId : null,
     preview: ENV.name === 'test' && params.get('hatsumode') === '2027'
   });
   if (!window.isSecureContext) $('startNote').textContent = '※ コンパスはHTTPS（鍵マークのURL）でしか使えません。GitHub Pagesで公開してから試してください。';

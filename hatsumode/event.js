@@ -1,12 +1,30 @@
 'use strict';
 // 初詣の入口・参拝先・記録・共有。準備中に閉じた画面へ遅れて戻らないようにする。
-window.mountHatsumode = function ({ animal, owner, bell, preview }) {
+window.mountHatsumode = function ({ animal, owner, bell, preview, account, rpc, testMode }) {
   const h = window.Hatsumode, art = window.HatsumodeArt;
   if (!h || !art || !window.createHatsumodeVisit || !window.HTMLDialogElement) return;
   const visit = window.createHatsumodeVisit({ bell });
   const room = document.getElementById('roomEma'), records = document.getElementById('pastEma');
   const day = () => h.today(preview);
-  const storageKey = () => (preview ? 'antipode-ema-preview-' : 'antipode-ema-') + owner();
+  const storageKey = (mode = preview) => (mode ? 'antipode-ema-preview-' : 'antipode-ema-') + owner();
+  const sync = window.createEmaSync?.({ account, key:storageKey, rpc,
+    storage:{ getItem:k=>localStorage.getItem(k), setItem:(k,v)=>localStorage.setItem(k,v) } });
+  const notSynced = '同期できませんでした。通信が戻ったら「これまでの絵馬」を開いてね。';
+  async function flush() {
+    if (!sync) return true;
+    const modes = testMode ? [false,true] : [false];
+    const done = await Promise.all(modes.map(mode => sync.run(mode,true)));
+    return done.every(Boolean);
+  }
+  function connected() {
+    if (!sync) return;
+    flush();
+    if (dialog.open && dialog.classList.contains('hm-album')) album();
+  }
+  function disconnect() {
+    sync?.cancel();
+    if (dialog.open) close();
+  }
   const dialog = document.createElement('dialog');
   dialog.id = 'hatsumode';
   document.body.append(dialog);
@@ -25,7 +43,7 @@ window.mountHatsumode = function ({ animal, owner, bell, preview }) {
     dialog.replaceChildren();
   }
   function reset() {
-    if (dialog.open) close();
+    disconnect();
     try {
       localStorage.removeItem('antipode-ema-' + owner());
       localStorage.removeItem('antipode-ema-preview-' + owner());
@@ -87,15 +105,25 @@ window.mountHatsumode = function ({ animal, owner, bell, preview }) {
     const b = screen('お参りにいく',home);
     const year = day().getFullYear();
     const got = new Set((history() || []).filter(r => r.year === year).map(r => r.id));
+    const badges = new Map();
     b.append(hint('お参りする場所を選んでね'));
     for (const p of h.places) {
       const row = button('',() => { listScroll = b.scrollTop; detail(p); },'hm-row');
       const words = el('span','',p.name);
       words.prepend(el('small','',p.area));
-      row.append(thumbnail(p),words,el('small','',got.has(p.id) ? '参拝済' : '›'));
+      const badge = el('small','',got.has(p.id) ? '参拝済' : '›');
+      badges.set(p.id,badge);
+      row.append(thumbnail(p),words,badge);
       b.append(row);
     }
     b.scrollTop = listScroll;
+    const stamp = generation;
+    sync?.run(preview).then(ok => {
+      if (!ok || generation !== stamp) return;
+      for (const e of history() || []) {
+        if (e.year === year && badges.has(e.id)) badges.get(e.id).textContent = '参拝済';
+      }
+    });
   }
   function detail(p, error) {
     const b = screen(p.name,list);
@@ -151,31 +179,66 @@ window.mountHatsumode = function ({ animal, owner, bell, preview }) {
           '端末に記録できませんでした。画像を保存してね。');
       }
       if (!result) return home();
-      showEma(result.entry,list,result.repeat ? '今年の絵馬をもう一度。' : 'お参りの記念に、絵馬が届きました。');
+      showEma(result.entry,list,result.repeat ? '今年の絵馬をもう一度。' : 'お参りの記念に、絵馬が届きました。',sync?.run(preview));
     },error => detail(p,error));
   }
 
   function album() {
-    const b = screen('これまでの絵馬',fromRecords ? null : home);
+    const b = screen('これまでの絵馬',fromRecords ? null : home,'hm-album');
     const rows = history();
     if (!rows) return b.append(hint('端末の記録を読み込めませんでした。'));
-    if (!rows.length) return b.append(hint('まだ絵馬はありません。\n1月1日から15日に、窓際の絵馬からお参りできます。'));
+    const status = hint('絵馬を同期しています…');
+    status.setAttribute('role','status');
+    b.append(status);
+    drawRows(b,rows);
+    const stamp = generation;
+    const pending = sync?.run(preview) || Promise.resolve(false);
+    pending.then(ok => {
+      if (generation !== stamp) return;
+      const latest = history() || rows;
+      if (JSON.stringify(latest) !== JSON.stringify(rows)) {
+        const scroll = b.scrollTop, focus = document.activeElement?.dataset?.ema;
+        b.replaceChildren(status);
+        drawRows(b,latest);
+        b.scrollTop = scroll;
+        if (focus) [...b.children].find(row => row.dataset.ema === focus)?.focus({preventScroll:true});
+      }
+      if (!ok) status.textContent = notSynced;
+      else if (!latest.length) status.textContent = 'まだ絵馬はありません。\n1月1日から15日に、窓際の絵馬からお参りできます。';
+      else status.remove();
+    });
+  }
+  function drawRows(b,rows) {
     for (const e of rows) {
       const p = h.byId.get(e.id);
       const row = button('',()=>showEma(e,album),'hm-row');
+      row.dataset.ema = e.year + ':' + e.id;
       const text = el('span','',p.name);
       text.prepend(el('small','',h.label(e)));
       row.append(thumbnail(p),text,el('small','','›'));
       b.append(row);
     }
   }
-  async function showEma(entry, previous, note = '') {
+  async function showEma(entry, previous, note = '', pending) {
     const place = h.byId.get(entry.id);
     const b = screen('参拝記念の絵馬',previous,'hm-gift');
     const stamp = generation;
     const status = hint('絵馬を準備しています…');
     status.setAttribute('role','status');
     b.append(status);
+    if (pending) {
+      const message = hint('絵馬を同期しています…');
+      message.setAttribute('role','status');
+      b.append(message);
+      pending.then(ok => {
+        if (generation !== stamp) return;
+        const current = history()?.find(r => r.year === entry.year && r.id === entry.id);
+        if (ok && current && (current.day !== entry.day || current.animal !== entry.animal)) {
+          return showEma(current,previous,'今年最初のお参りの絵馬です。');
+        }
+        message.textContent = ok ? 'アカウントに保存しました。' : notSynced;
+      });
+    }
     try {
       const canvas = await art.ema(entry);
       if (stamp !== generation) return;
@@ -237,5 +300,6 @@ window.mountHatsumode = function ({ animal, owner, bell, preview }) {
   dialog.oncancel = e => { e.preventDefault(); if (back) back(); else close(); };
   window.addEventListener('pagehide', () => { if (dialog.open) close(); });
   refresh();
-  return { refresh, reset, close };
+  window.addEventListener('online', connected);
+  return { refresh, reset, close, connected, disconnect, flush };
 };

@@ -131,12 +131,12 @@
     }
   },
   {
-    "id": "BR-リオデジャネイロ",
-    "ready": false,
-    "illustration": "illustrations/rio.png",
-    "stamp": "stamps/rio-stamp.webp",
+    "id": "BR-マナウス",
+    "ready": true,
+    "illustration": "illustrations/manaus.png",
+    "stamp": "stamps/manaus-stamp.webp",
     "sources": {
-      "cable": "https://ri.bondinho.com.br/en/institucional"
+      "rivers": "https://www.visitbrasil.com/en/location/manaus/"
     }
   },
   {
@@ -167,12 +167,12 @@
     }
   },
   {
-    "id": "AU-ウルル",
-    "ready": false,
-    "illustration": "illustrations/uluru.png",
-    "stamp": "stamps/uluru-stamp.webp",
+    "id": "AU-ホバート",
+    "ready": true,
+    "illustration": "illustrations/hobart.png",
+    "stamp": "stamps/hobart-stamp.webp",
     "sources": {
-      "sunset": "https://uluru.gov.au/things-do/activities/sunrise-sunset/"
+      "harbour": "https://www.discovertasmania.com.au/experiences/stories/top-seafood-experiences/"
     }
   },
   {

@@ -1,6 +1,6 @@
 # 「世界を向く」絵はがきと切手の制作記録
 
-この台帳には30か所の絵はがきと切手、計60点の制作記録を収録しています。テスト版の掲載はウルルとリオデジャネイロを除く28か所です。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の20か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。
+テスト版には30か所の絵はがきと切手、計60点を掲載しています。台帳には、掲載を保留した旧2か所の履歴も残しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の旧2か所を含む20か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。今回の追加分は[ホバートとマナウスの制作記録](#ホバートとマナウスの制作記録)をご覧ください。
 
 | 旅先 | 絵はがき | 切手 |
 | --- | --- | --- |
@@ -18,11 +18,11 @@
 | シンガポール | [絵はがき](illustrations/singapore.png) | [切手](stamps/singapore-stamp.webp) |
 | マラケシュ | [絵はがき](illustrations/marrakesh.png) | [切手](stamps/marrakesh-stamp.webp) |
 | ニューヨーク | [絵はがき](illustrations/newyork.png) | [切手](stamps/newyork-stamp.webp) |
-| リオデジャネイロ（非掲載） | 保留 | 保留 |
+| マナウス | [絵はがき](illustrations/manaus.png) | [切手](stamps/manaus-stamp.webp) |
 | クイーンズタウン | [絵はがき](illustrations/queenstown.png) | [切手](stamps/queenstown-stamp.webp) |
 | カイロ | [絵はがき](illustrations/cairo.png) | [切手](stamps/cairo-stamp.webp) |
 | ナイロビ | [絵はがき](illustrations/nairobi.png) | [切手](stamps/nairobi-stamp.webp) |
-| ウルル（非掲載） | 保留 | 保留 |
+| ホバート | [絵はがき](illustrations/hobart.png) | [切手](stamps/hobart-stamp.webp) |
 | タヒチ | [絵はがき](illustrations/tahiti.png) | [切手](stamps/tahiti-stamp.webp) |
 | ハバナ | [絵はがき](illustrations/havana.png) | [切手](stamps/havana-stamp.webp) |
 | クスコ | [絵はがき](illustrations/cusco.png) | [切手](stamps/cusco-stamp.webp) |
@@ -413,7 +413,7 @@
 
 #### リオデジャネイロ
 
-- 場所ID　`BR-リオデジャネイロ`　タヌキ　掲載保留
+- 場所ID　`BR-リオデジャネイロ`　タヌキ　掲載保留後、テスト版の一覧から除外
 - 絵はがき　`illustrations/rio.png`（138,678 バイト）　素材ID `antipode-rio-illustration-20261230`、原画 1848 × 851 px。ロープウェイからシュガーローフ山と湾を眺めるタヌキ。
 - 切手　`stamps/rio-stamp.webp`（117,528 バイト）　素材ID `antipode-rio-stamp-20261230`、原画 1254 × 1254 px。リオの湾とシュガーローフ山、ロープウェイに乗るタヌキの切手。
 - 旅先の出典　[ロープウェイの歴史](https://ri.bondinho.com.br/en/institucional)
@@ -450,7 +450,7 @@ Antipode_23-30 の manifest.json、records/places.json、records/cairo.json に�
 
 #### ウルル
 
-- 場所ID　`AU-ウルル`　ホンドタヌキ　掲載保留
+- 場所ID　`AU-ウルル`　ホンドタヌキ　掲載保留後、テスト版の一覧から除外
 - 絵はがき　`illustrations/uluru.png`（147,380 バイト）　原画合成、原画 1846 × 852 px。夕暮れの赤い道でタヌキがカメラを手に、遠くのウルルに顔を向ける。
 - 切手　`stamps/uluru-stamp.webp`（115,080 バイト）　原画合成、原画 1254 × 1254 px。赤く染まったウルルと一番星。カメラを持つタヌキが手前に立つ。
 - 旅先の出典　[ウルルの日の出と夕日](https://uluru.gov.au/things-do/activities/sunrise-sunset/)
@@ -544,9 +544,9 @@ Antipode_17-22 の manifest.json と records/masters.json による。既存5枚
 - 切手　[stamps/guanajuato-stamp.webp](stamps/guanajuato-stamp.webp)（115,810 バイト）　新作、原画 1254 × 1254 px。グアナファトの街を丘から描くイリオモテヤマネコ。
 - 旅先の出典　[ピピラ記念碑](https://guanajuato.mx/ciudad-patrimonio/atractivos/monumento-al-pipila/)
 
-## ウルルの保留と代替候補の下調べ
+## ウルルの保留と代替候補の下調べ（入れ替え前の記録）
 
-2026-12-30 確認。[ウルル＝カタ・ジュタ国立公園](https://uluru.gov.au/news/information-about-film-and-photography-uluru-kata-tjuta-national-park/)では、公開・商用のために公園を描いた作品を作成・使用する場合にも許可またはライセンスが必要と案内している。テスト版では `AU-ウルル` の `ready` を `false` にした。地球儀の地点、過去の取得記録、画像ファイルはそのまま。画像の直接配信を止める設定ではない。本番準備用ブランチでは、ウルルとリオデジャネイロの画像と紹介データを除外し、地球儀の地点は両方とも残す。
+2026-12-30 確認。[ウルル＝カタ・ジュタ国立公園](https://uluru.gov.au/news/information-about-film-and-photography-uluru-kata-tjuta-national-park/)では、公開・商用のために公園を描いた作品を作成・使用する場合にも許可またはライセンスが必要と案内している。当初のテスト版では `AU-ウルル` の `ready` を `false` にした。地球儀の地点、過去の取得記録、画像ファイルはそのまま。画像の直接配信を止める設定ではない。本番準備用ブランチでは、ウルルとリオデジャネイロの画像と紹介データを除外し、地球儀の地点は両方とも残す。
 
 以下は地球儀の既存地点から選んだ案。絵はがき・切手は未制作で、28か所には含めていない。
 
@@ -654,3 +654,29 @@ Antipode_17-22 の manifest.json と records/masters.json による。既存5枚
 > Use the attached user-made Lisbon postage stamp as a precise SERIES TEMPLATE. Make ONE NEW SQUARE collectible city stamp. Keep the frame design, straight-on square geometry and proportions, grid density, warmth and pixel craft extremely consistent. True transparent alpha background outside every perforation. Full shape entirely in view, centred level, no rotation, no mockup, no backing, no extra shadow. Occupy almost the whole square with 2% clear padding. Eleven regular stepped teeth per edge in creamy vanilla paper with ink-navy contour. Slim nested gold, cream and navy keylines. Lower navy strip occupying about 8% of the height inside the frame, ivory widely spaced uppercase pixel slab-serif city name centred between TWO tiny gold four-point stars like the reference. No lettering anywhere else, no logos, postal marks or route numbers. Match the REAL CHUNKY SQUARE PIXEL CLUSTERS, deliberate hard stairsteps, small 16-bit pixel-art palette with deep dark outlines, NO smooth vector curves or painterly drawing. One bold foreground subject readable at 44px. All content inside the picture and the city name must change. Remove every Lisbon element including the tram, number, tram wires, Portuguese roofs, and old label. The ONLY text is "LONDON". Picture: a distinctive vintage scarlet London DOUBLE-DECKER BUS with two rows of golden window light, two round headlights and a small black grille. Large three-quarter front left view on rubber tyres, driving towards us on a rain-glossed Westminster Bridge at indigo twilight, one old brass-lit green lamp on the left, Elizabeth Tower with its glowing clock and spire smaller but distinct at upper right, sliver of Thames. The red bus is the vibrant heart of this little scene. Absolutely no rails, tram cables or words on bus.
 
 </details>
+
+## ホバートとマナウスの制作記録
+
+2026-12-30（日本時間）。テスト版のウルルとリオデジャネイロを新しい地点に入れ替えた。旧地点の画像4点と紹介データを配信対象から外した。旧IDの取得履歴は消去も移し替えもせず、スタンプ帳の件数は現在の地点を対象とする。
+
+### ホバート
+
+- 場所ID　`AU-ホバート`　ホンドタヌキ　[位置と現地時間](https://www.geonames.org/postal-codes/337031/AU-7001-hobart.html)
+- [絵はがき](illustrations/hobart.png)（147,261 バイト）　原画 1836 × 857 px。港に灯りがともる頃、左手前の木箱に腰かけたタヌキがフィッシュ＆チップスを食べる。右には赤い漁船と水面に映る倉庫の灯り。
+- [切手](stamps/hobart-stamp.webp)（116,760 バイト）　原画 1254 × 1254 px。紙包みを抱えたタヌキと赤い漁船を夕空の下に配する。地名帯は HOBART。
+- 旅先の出典　[タスマニア州政府観光局のシーフード案内](https://www.discovertasmania.com.au/experiences/stories/top-seafood-experiences/)
+- 制作前の確認　[ホバート市の撮影案内](https://www.hobartcity.com.au/Development-and-Business/Business-information-and-support/Permits-licences-and-registrations/Filming-in-Hobart)は、コンスティテューション・ドックでの写真・映像撮影について港湾管理者への確認を求めている。今回は現地撮影を行わず、特定の店名・船名・看板を入れない港の情景にした。
+
+### マナウス
+
+- 場所ID　`BR-マナウス`　ホンドタヌキ　[位置と現地時間](https://www.geonames.org/3663517/manaus.html)
+- [絵はがき](illustrations/manaus.png)（150,941 バイト）　原画 1839 × 855 px。舟の右手前のベンチからタヌキが見つめるのは、朝日に光る二色の川。向こう岸には森、遠くには白い船。
+- [切手](stamps/manaus-stamp.webp)（119,242 バイト）　原画 1254 × 1254 px。左の舟のタヌキと右のピンクのアマゾンカワイルカが顔を合わせる。地名帯は MANAUS。
+- 旅先の出典　[Visit Brasil のマナウス案内](https://www.visitbrasil.com/en/location/manaus/)と[ブラジル政府公開資料の合流点の説明](https://dominiopublico.mec.gov.br/pesquisa/DetalheObraDownload.do?co_midia=2&co_obra=84418&select_action=#page=5)
+- 制作前の確認　[ブラジル国立歴史芸術遺産院の許可案内](https://www.gov.br/iphan/pt-br/servicos/autorizacoes-e-fiscalizacoes/autorizacoes)では保護対象への工事などを扱っている。川の色、森、舟、動物を題材とし、建造物・民族意匠・事業者のロゴを使っていない。
+
+### 共通の制作・確認方法
+
+- 調べた公開情報の範囲では、この二つの風景を独自に描いたイラストの掲載に固有の許可条件は確認できなかった。許諾の取得や法的な保証を示すものではない。
+- Antipode のタヌキ原画（正面・側面・おやつ）、東京とロンドンの絵はがき、リスボンの切手を用途ごとに参照して image_gen で4点を個別に生成した。外部の写真・絵は入力していない。sharp の最近傍補間で絵はがきは中央基準の358 × 165 px PNG、切手は512 × 512 px 透過WebP（品質93）にした。明暗2背景で44 pxと200 pxの切手を見比べ、320 pxと390 px幅で両地点の切手と絵はがきを確認した。
+- 制作後に地名と題材のキーワードだけで検索し、表示されたサムネイルを目視で比較した。ホバートの港の絵には船団を正面から描く例、マナウスには二色の川の左手前に観光船、奥に街と橋を置く例、カワイルカには水中で横向きに描く例があった。港の漁船や二色の川など共通の題材はあるが、確認した範囲で主役と背景の配置まで酷似する例は見当たらなかった。画像やURLを送る逆画像検索は行っていない。

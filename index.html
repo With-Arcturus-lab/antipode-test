@@ -316,7 +316,9 @@ window.JAPANESE_ONLY = true;
     background: radial-gradient(circle at 40% 40%, #f4f7ff 0%, #a9c1f2 55%, rgba(169,193,242,0) 75%); opacity: 0; transform: translateX(16px); transition: opacity .4s, transform .4s; }
   #hugBtn.invited::after { opacity: 1; transform: translateX(0); animation: peek 1.2s ease-in-out infinite; }
   @keyframes peek { 0%,100% { transform: translateX(0) scale(1); } 50% { transform: translateX(-6px) scale(1.15); } }
-  #scene-find.manual #pano, #sim { touch-action: pan-y pinch-zoom; cursor: grab; }
+  /* 練習では通常の手動操作用のバーが出ない。横スワイプをブラウザに奪われないようにする。 */
+  #scene-find.manual #pano, body[data-scene="tutor"] #pano, #sim { touch-action: pan-y pinch-zoom; }
+  #scene-find.manual #pano, #sim { cursor: grab; }
   #simBox { max-width: 100%; }
   #scene-find.manual #pano:active, #sim:active { cursor: grabbing; }
   #sim { display: flex; align-items: center; gap: 12px; max-width: 92vw; min-height: 44px;
@@ -2706,7 +2708,9 @@ window.JAPANESE_ONLY = true;
     $('simDegrees').textContent = n + '°';
   }
   function turnBlocked() {
-    return gotEvent || compassDenied || guide?.isOpen() ||
+    // 星の子の練習だけは、コンパスを断った後も指で向きを変えられる。
+    const virtualTutor = scene === 'tutor' && tut?.virtual;
+    return gotEvent || (compassDenied && !virtualTutor) || guide?.isOpen() ||
       document.querySelector('#inviteModal:not(.hidden), #helpSheet:not(.hidden), #travelModal:not(.hidden), #bgmPanel:not(.hidden)');
   }
   sim.addEventListener('keydown', e => {

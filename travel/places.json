@@ -132,7 +132,7 @@
   },
   {
     "id": "BR-リオデジャネイロ",
-    "ready": true,
+    "ready": false,
     "illustration": "illustrations/rio.png",
     "stamp": "stamps/rio-stamp.webp",
     "sources": {

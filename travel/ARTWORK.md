@@ -1,6 +1,6 @@
 # 「世界を向く」絵はがきと切手の制作記録
 
-この台帳には30か所の絵はがきと切手、計60点の制作記録を収録しています。テスト版の掲載はウルルを除く29か所です。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の20か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。
+この台帳には30か所の絵はがきと切手、計60点の制作記録を収録しています。テスト版の掲載はウルルとリオデジャネイロを除く28か所です。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の20か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。
 
 | 旅先 | 絵はがき | 切手 |
 | --- | --- | --- |
@@ -18,7 +18,7 @@
 | シンガポール | [絵はがき](illustrations/singapore.png) | [切手](stamps/singapore-stamp.webp) |
 | マラケシュ | [絵はがき](illustrations/marrakesh.png) | [切手](stamps/marrakesh-stamp.webp) |
 | ニューヨーク | [絵はがき](illustrations/newyork.png) | [切手](stamps/newyork-stamp.webp) |
-| リオデジャネイロ | [絵はがき](illustrations/rio.png) | [切手](stamps/rio-stamp.webp) |
+| リオデジャネイロ（非掲載） | 保留 | 保留 |
 | クイーンズタウン | [絵はがき](illustrations/queenstown.png) | [切手](stamps/queenstown-stamp.webp) |
 | カイロ | [絵はがき](illustrations/cairo.png) | [切手](stamps/cairo-stamp.webp) |
 | ナイロビ | [絵はがき](illustrations/nairobi.png) | [切手](stamps/nairobi-stamp.webp) |
@@ -405,10 +405,11 @@
 
 #### リオデジャネイロ
 
-- 場所ID　`BR-リオデジャネイロ`　タヌキ　テスト掲載
-- 絵はがき　[illustrations/rio.png](illustrations/rio.png)（138,678 バイト）　素材ID `antipode-rio-illustration-20261230`、原画 1848 × 851 px。ロープウェイからシュガーローフ山と湾を眺めるタヌキ。
-- 切手　[stamps/rio-stamp.webp](stamps/rio-stamp.webp)（117,528 バイト）　素材ID `antipode-rio-stamp-20261230`、原画 1254 × 1254 px。リオの湾とシュガーローフ山、ロープウェイに乗るタヌキの切手。
+- 場所ID　`BR-リオデジャネイロ`　タヌキ　掲載保留
+- 絵はがき　`illustrations/rio.png`（138,678 バイト）　素材ID `antipode-rio-illustration-20261230`、原画 1848 × 851 px。ロープウェイからシュガーローフ山と湾を眺めるタヌキ。
+- 切手　`stamps/rio-stamp.webp`（117,528 バイト）　素材ID `antipode-rio-stamp-20261230`、原画 1254 × 1254 px。リオの湾とシュガーローフ山、ロープウェイに乗るタヌキの切手。
 - 旅先の出典　[ロープウェイの歴史](https://ri.bondinho.com.br/en/institucional)
+- 保留理由（2026-12-30）　[ロープウェイ運営会社](https://www.bondinho.com.br/pt/para-sua-empresa)は山・ケーブル・ゴンドラなどを組み合わせた景観の商用画像について、[リオデジャネイロ大司教区](https://cristoredentoroficial.com.br/uso-de-imagem)はキリスト像の画像について、それぞれ利用上の権利を主張している。公開に必要な許諾の範囲を確認できるまで紹介と画像を保留する。
 
 #### クイーンズタウン
 
@@ -508,9 +509,11 @@ Antipode_17-22 の manifest.json と records/masters.json による。既存5枚
 #### バンフ
 
 - 場所ID　`CA-バンフ`　シマエナガ　テスト掲載
-- 絵はがき　[illustrations/banff.png](illustrations/banff.png)（138,420 バイト）　提供済み素材。雪山を映す青緑のモレーン湖。岩に腰を下ろしたシマエナガが赤いカヌーを眺める。
-- 切手　[stamps/banff-stamp.webp](stamps/banff-stamp.webp)（117,850 バイト）　新作、原画 1254 × 1254 px。モレーン湖のほとりにたたずむシマエナガと赤いカヌー。
+- 絵はがき　[illustrations/banff.png](illustrations/banff.png)（167,166 バイト）　提供済み素材。雪山と針葉樹の森を映す青緑のモレーン湖。手前の岩にシマエナガが座っている。
+- 切手　[stamps/banff-stamp.webp](stamps/banff-stamp.webp)（117,364 バイト）　新作、原画 1254 × 1254 px。岩の上からモレーン湖と雪山を眺めるシマエナガ。
 - 旅先の出典　[モレーン湖](https://www.banfflakelouise.com/experiences/moraine-lake)
+- 修正（2026-12-30）　絵はがきと切手の舟と水面の映り込みを除き、image_gen で補った湖面を元の画像に部分合成した。シマエナガ・山・枠の構図と切手の透過を維持し、日英の文面と代替テキストを合わせた。
+- 利用条件　[バンフ国立公園の許可案内](https://parks.canada.ca/pn-np/ab/banff/info/permis-permit)では現地での撮影に許可が必要な場合がある。今回の独自の風景画の公開については同案内で許可条項の記載を確認できず。
 
 #### ツェルマット
 
@@ -523,7 +526,7 @@ Antipode_17-22 の manifest.json と records/masters.json による。既存5枚
 
 - 場所ID　`VN-ホイアン`　ヤマネ　テスト掲載
 - 絵はがき　[illustrations/hoian.png](illustrations/hoian.png)（157,313 バイト）　新作、原画 1847 × 851 px。夜のホイアン。川沿いに黄色い家々が並び、小舟のヤマネがランタンを手にしている。
-- 切手　[stamps/hoian-stamp.webp](stamps/hoian-stamp.webp)（116,420 バイト）　新作、原画 1254 × 1254 px。ホイアンの川に浮かぶ小舟でランタンを持つヤマネ。
+- 切手　[stamps/hoian-stamp.webp](stamps/hoian-stamp.webp)（116,420 バイト）　新作、原画 1254 × 1254 px。ホイアンの川岸でランタンを持つヤマネ。対岸には明かりのともる家々が並ぶ。
 - 旅先の出典　[ホイアンの街歩き](https://vietnam.travel/things-to-do/7-things-to-do-hoi-an/)
 
 #### グアナファト
@@ -535,9 +538,9 @@ Antipode_17-22 の manifest.json と records/masters.json による。既存5枚
 
 ## ウルルの保留と代替候補の下調べ
 
-2026-12-30 確認。[ウルル＝カタ・ジュタ国立公園](https://uluru.gov.au/news/information-about-film-and-photography-uluru-kata-tjuta-national-park/)では、公開・商用のために公園を描いた作品を作成・使用する場合にも許可またはライセンスが必要と案内している。テスト版では `AU-ウルル` の `ready` を `false` にした。地球儀の地点、過去の取得記録、画像ファイルはそのまま。画像の直接配信を止める設定ではない。本番に許諾未取得の画像を含めないよう、配信ファイルも別途点検する。
+2026-12-30 確認。[ウルル＝カタ・ジュタ国立公園](https://uluru.gov.au/news/information-about-film-and-photography-uluru-kata-tjuta-national-park/)では、公開・商用のために公園を描いた作品を作成・使用する場合にも許可またはライセンスが必要と案内している。テスト版では `AU-ウルル` の `ready` を `false` にした。地球儀の地点、過去の取得記録、画像ファイルはそのまま。画像の直接配信を止める設定ではない。本番準備用ブランチでは、ウルルとリオデジャネイロの画像と紹介データを除外し、地球儀の地点は両方とも残す。
 
-以下は地球儀の既存地点から選んだ案。絵はがき・切手は未制作で、29か所には含めていない。
+以下は地球儀の既存地点から選んだ案。絵はがき・切手は未制作で、28か所には含めていない。
 
 | 場所と構図案 | 管理者の現地撮影ルール |
 | --- | --- |

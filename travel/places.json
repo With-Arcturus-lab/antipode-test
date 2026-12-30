@@ -127,7 +127,7 @@
     "illustration": "illustrations/newyork.png",
     "stamp": "stamps/newyork-stamp.webp",
     "sources": {
-      "bridge": "https://www.nyc.gov/html/dot/html/bridges/brooklyn_bridge.shtml"
+      "bridge": "https://www.nyc.gov/html/dot/html/infrastructure/brooklyn-bridge.shtml"
     }
   },
   {
@@ -168,7 +168,7 @@
   },
   {
     "id": "AU-ウルル",
-    "ready": true,
+    "ready": false,
     "illustration": "illustrations/uluru.png",
     "stamp": "stamps/uluru-stamp.webp",
     "sources": {

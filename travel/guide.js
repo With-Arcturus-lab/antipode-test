@@ -222,16 +222,37 @@ window.createTravelGuide = function ({
     image.addEventListener('error', () => action.remove());
     return action;
   }
+  // 保存と端末共有はプレビューと同じPNG。切手の外にタイトル画面と同じ書体で署名する。
+  function drawShareCard(canvas, image) {
+    canvas.width = canvas.height = 608;
+    const ctx = canvas.getContext('2d');
+    const night = ctx.createLinearGradient(0, 0, 0, 608);
+    night.addColorStop(0, '#253e61');
+    night.addColorStop(1, '#0b1429');
+    ctx.fillStyle = night;
+    ctx.fillRect(0, 0, 608, 608);
+    ctx.drawImage(image, 48, 22, 512, 512);
+    ctx.fillStyle = '#f6e7c8';
+    ctx.font = 'bold 42px Georgia, "Times New Roman", serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Antipode', 304, 580, 228);
+    ctx.fillStyle = '#f4c775';
+    for (const x of [168, 440]) {
+      ctx.fillRect(x-2, 554, 4, 20);
+      ctx.fillRect(x-10, 562, 20, 4);
+      ctx.fillRect(x-5, 559, 10, 10);
+    }
+    ctx.fillRect(64, 563, 82, 2);
+    ctx.fillRect(462, 563, 82, 2);
+  }
   function previewShare(image, name) {
     // 切手の絵と公開の旅先名だけを使う。取得日や現在のURL（招待情報など）は渡さない。
     const text = t(name+'の切手をもらったよ！', 'I collected the stamp for '+name+'!') +
       '\n#Antipode\nhttps://with-arcturus-lab.github.io/antipode/';
     const body = node('tg-panel tg-check tg-preview');
     const canvas = document.createElement('canvas');
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', image.alt);
+    canvas.setAttribute('aria-label', image.alt + ' · Antipode');
     const status = paragraph('tg-hint', t('切手を準備しています…', 'Preparing your stamp…'));
     status.setAttribute('role', 'status');
     body.append(canvas, paragraph('tg-message', text), status);
@@ -241,7 +262,7 @@ window.createTravelGuide = function ({
       status.textContent = t('切手を準備できませんでした。戻ってもう一度お試しください。', 'Could not prepare the stamp. Go back and try again.');
     };
     try {
-      canvas.getContext('2d').drawImage(image, 0, 0);
+      drawShareCard(canvas, image);
       canvas.toBlob(blob => {
         if (top() !== screen) return;
         if (!blob) return failed();
@@ -260,7 +281,7 @@ window.createTravelGuide = function ({
     compose.href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(text);
     compose.target = '_blank';
     compose.rel = 'noopener noreferrer';
-    compose.textContent = t('Xで投稿を作成', 'Compose on X');
+    compose.textContent = t('Xへ（文のみ）', 'X (text only)');
     const links = node('tg-share-links');
     links.append(save, compose);
     status.textContent = t('切手を保存してから、Xの投稿画面で画像を添付してね。', 'Save the stamp, then attach it to your post on X.');
@@ -272,7 +293,7 @@ window.createTravelGuide = function ({
     try {
       if (!navigator.canShare({files}) || !navigator.canShare(data)) return;
     } catch { return; }
-    const hint = t('共有先でXを選んでね。Xがないときは、切手を保存して投稿画面で添付できます。', 'Choose X in the share menu. If X is missing, save the stamp and attach it on X.');
+    const hint = t('共有先でXを選んでね。投稿画面に切手がないときは、画像を保存して添付してね。', 'Choose X. If the image is missing from your post, save the stamp and attach it on X.');
     const native = button(icon('share') + t('画像と文を共有', 'Share image and text'), async () => {
       native.disabled = true;
       status.textContent = hint;

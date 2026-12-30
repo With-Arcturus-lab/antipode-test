@@ -113,5 +113,71 @@
     "links": {
       "post": "Santa Claus’ Main Post Office"
     }
+  },
+  "JP-札幌": {
+    "teaser": "A white castle appears in the snowy city.",
+    "postcard": "Wrapped snugly in my scarf, I walk through Odori Park. A castle made of snow gleams beneath the blue sky. Breathing in the crisp air, I feel as though I’ve become a little part of the snow myself.",
+    "discovery": "The Sapporo Snow Festival began in 1950, when local school pupils built six snow sculptures in Odori Park.",
+    "illustrationAlt": "A long-tailed tit in a scarf looks at a snowy castle in Sapporo.",
+    "stampAlt": "A Sapporo stamp with a snow castle, television tower and long-tailed tit.",
+    "credit": "Sapporo Snow Festival",
+    "links": {
+      "snow": "History of the snow festival"
+    }
+  },
+  "SG-シンガポール": {
+    "teaser": "Towering trees of light rise above the garden at dusk.",
+    "postcard": "In the evening garden, I find curious trees stretching into the sky. Purple and blue light spills through the foliage and falls gently at my feet. With my camera at the ready, I think I’ll stay and watch the lights a little longer.",
+    "discovery": "The Supertrees at Gardens by the Bay have vertical gardens where plants such as orchids and ferns grow.",
+    "illustrationAlt": "A Yanbaru rail enjoys the illuminated Supertrees with a camera.",
+    "stampAlt": "A Singapore stamp featuring a Yanbaru rail and illuminated Supertrees at dusk.",
+    "credit": "Gardens by the Bay",
+    "links": {
+      "trees": "Plants of the Supertrees"
+    }
+  },
+  "MA-マラケシュ": {
+    "teaser": "A pause for mint tea in the courtyard of the red city.",
+    "postcard": "In a courtyard surrounded by terra-cotta walls, I’m offered mint tea. A fresh scent rises from the little glass. As I admire the colourful tiles, even the pace of my travels seems to slow down.",
+    "discovery": "In Morocco, offering mint tea is a traditional gesture of hospitality.",
+    "illustrationAlt": "A Japanese flying squirrel enjoys mint tea in a tiled Marrakech courtyard.",
+    "stampAlt": "A Marrakech stamp featuring a flying squirrel drinking mint tea in a courtyard.",
+    "credit": "Visit Morocco",
+    "links": {
+      "tea": "Mint tea and hospitality"
+    }
+  },
+  "US-ニューヨーク": {
+    "teaser": "A little traveller’s lunch beside a grand bridge.",
+    "postcard": "On a bench with a view of Brooklyn Bridge, I take a bite of my bagel. Across the water, tall buildings catch the autumn light. In this bustling city, it feels as though time moves a little more slowly here.",
+    "discovery": "When completed in 1883, Brooklyn Bridge was the longest suspension bridge in the world.",
+    "illustrationAlt": "A dormouse enjoys a bagel overlooking Brooklyn Bridge in autumn.",
+    "stampAlt": "A New York stamp with Brooklyn Bridge and a dormouse holding a bagel.",
+    "credit": "New York City Department of Transportation",
+    "links": {
+      "bridge": "History of Brooklyn Bridge"
+    }
+  },
+  "BR-リオデジャネイロ": {
+    "teaser": "A journey above a blue bay and green mountains.",
+    "postcard": "Through the cable car window, I see the blue sea and rounded mountains. Little boats leave white trails across the water. Being so high up makes my heart flutter, but I want to remember this view for a very long time.",
+    "discovery": "The Sugarloaf cable car’s first section opened in 1912, followed by the section to the summit in 1913.",
+    "illustrationAlt": "A tanuki looks at Sugarloaf Mountain and the bay from a cable car.",
+    "stampAlt": "A Rio de Janeiro stamp with a tanuki riding a cable car above the bay.",
+    "credit": "Parque Bondinho Pão de Açúcar",
+    "links": {
+      "cable": "History of the cable car"
+    }
+  },
+  "NZ-クイーンズタウン": {
+    "teaser": "An old steamship crosses a lake ringed by mountains.",
+    "postcard": "Looking through my binoculars on the lakeside jetty, I spot a steamship trailing white smoke. Beyond the autumn trees, distant mountains rise into the sky. Until the ship draws closer, I listen to the quiet sound of the water.",
+    "discovery": "The TSS Earnslaw steamship, which sails on Lake Wakatipu, entered service in 1912.",
+    "illustrationAlt": "An Iriomote cat watches a steamship from a jetty on Lake Wakatipu.",
+    "stampAlt": "A Queenstown stamp with a lake, steamship and Iriomote cat holding binoculars.",
+    "credit": "Queenstown NZ",
+    "links": {
+      "steam": "The TSS Earnslaw steamship"
+    }
   }
 }

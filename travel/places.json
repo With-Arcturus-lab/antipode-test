@@ -93,5 +93,59 @@
     "sources": {
       "post": "https://www.visitrovaniemi.fi/attraction/santa-claus-main-post-office/"
     }
+  },
+  {
+    "id": "JP-札幌",
+    "ready": true,
+    "illustration": "illustrations/sapporo.png",
+    "stamp": "stamps/sapporo-stamp.webp",
+    "sources": {
+      "snow": "https://www.snowfes.com/about/history/?stt_lang=en"
+    }
+  },
+  {
+    "id": "SG-シンガポール",
+    "ready": true,
+    "illustration": "illustrations/singapore.png",
+    "stamp": "stamps/singapore-stamp.webp",
+    "sources": {
+      "trees": "https://www.gardensbythebay.com.sg/en/learn-with-us/explore-resources/articles/supertree-grove-and-supertree-observatory.html"
+    }
+  },
+  {
+    "id": "MA-マラケシュ",
+    "ready": true,
+    "illustration": "illustrations/marrakesh.png",
+    "stamp": "stamps/marrakesh-stamp.webp",
+    "sources": {
+      "tea": "https://www.visitmorocco.com/en/travel-info/food-drinks"
+    }
+  },
+  {
+    "id": "US-ニューヨーク",
+    "ready": true,
+    "illustration": "illustrations/newyork.png",
+    "stamp": "stamps/newyork-stamp.webp",
+    "sources": {
+      "bridge": "https://www.nyc.gov/html/dot/html/bridges/brooklyn_bridge.shtml"
+    }
+  },
+  {
+    "id": "BR-リオデジャネイロ",
+    "ready": true,
+    "illustration": "illustrations/rio.png",
+    "stamp": "stamps/rio-stamp.webp",
+    "sources": {
+      "cable": "https://ri.bondinho.com.br/en/institucional"
+    }
+  },
+  {
+    "id": "NZ-クイーンズタウン",
+    "ready": true,
+    "illustration": "illustrations/queenstown.png",
+    "stamp": "stamps/queenstown-stamp.webp",
+    "sources": {
+      "steam": "https://www.queenstownnz.co.nz/stories/post/things-you-may-not-know-about-the-tss-earnslaw/"
+    }
   }
 ]

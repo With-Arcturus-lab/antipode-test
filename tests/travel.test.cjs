@@ -128,3 +128,12 @@ test('シェア対象となる公開切手には制作記録の画像リンク�
     assert.ok(artwork.includes('](' + row.stamp + ')'), row.id + ' ' + row.stamp);
   }
 });
+
+test('公開切手の旅先名を英語の投稿文にも使える', () => {
+  const window = {};
+  vm.runInNewContext(read('lang_en.js'), {window});
+  for (const row of rows.filter(row => row.ready)) {
+    const place = places.find(p => p.id === row.id);
+    assert.ok(window.I18N[place.n]?.trim(), row.id + ' の英語名がありません');
+  }
+});

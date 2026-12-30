@@ -247,8 +247,10 @@ window.createTravelGuide = function ({
   }
   function previewShare(image, name) {
     // 切手の絵と公開の旅先名だけを使う。取得日や現在のURL（招待情報など）は渡さない。
-    const text = t(name+'の切手をもらったよ！', 'I collected the stamp for '+name+'!') +
-      '\n#Antipode\nhttps://with-arcturus-lab.github.io/antipode/';
+    const text = t(
+      '今日は'+name+'の方角を向いて、小さな旅をしてきました。🌏\n\n旅の切手を1枚コレクション。\n\n#Antipode #世界を向く',
+      'Today, I faced the direction of '+name+' and took a little journey. 🌏\n\nOne more stamp for my collection.\n\n#Antipode #FaceTheWorld'
+    ) + '\n\nhttps://with-arcturus-lab.github.io/antipode/';
     const body = node('tg-panel tg-check tg-preview');
     const canvas = document.createElement('canvas');
     canvas.setAttribute('role', 'img');

@@ -23,6 +23,7 @@ window.createTravelGuide = function ({
   const backLabel = t('戻る', 'Back');
   const todayLabel = t('世界を向く', 'Face the world');
   const albumLabel = t('スタンプ帳', 'Stamp book');
+  const shareLabel = t('Xでシェア', 'Share on X');
   const introLabel = t('場所を知る', 'Explore this place');
   const pendingLabel = t('お便り準備中', 'Postcard in preparation');
   const readyLabel = t('絵はがきあり', 'Postcard available');
@@ -40,6 +41,7 @@ window.createTravelGuide = function ({
     return box;
   }
   const icons = {
+    share: '<path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/>',
     back: '<path d="m15 5-7 7 7 7"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>',
     next: '<path d="m9 5 7 7-7 7"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
@@ -94,7 +96,8 @@ window.createTravelGuide = function ({
     updateClock();
   }
   function removeTop() {
-    const {el} = screens.pop();
+    const {el, downloadUrl} = screens.pop();
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     if (el === list || el === album) el.classList.add('hidden');
     else el.remove();
   }
@@ -212,6 +215,77 @@ window.createTravelGuide = function ({
     image.src = card.stamp;
     return image;
   }
+  function shareButton(image, name) {
+    const action = button(icon('share') + shareLabel, () => previewShare(image, name), 'tg-share');
+    action.disabled = true;
+    image.addEventListener('load', () => { action.disabled = false; });
+    image.addEventListener('error', () => action.remove());
+    return action;
+  }
+  function previewShare(image, name) {
+    // 切手の絵と公開の旅先名だけを使う。取得日や現在のURL（招待情報など）は渡さない。
+    const text = t(name+'の切手をもらったよ！', 'I collected the stamp for '+name+'!') +
+      '\n#Antipode\nhttps://with-arcturus-lab.github.io/antipode/';
+    const body = node('tg-panel tg-check tg-preview');
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', image.alt);
+    const status = paragraph('tg-hint', t('切手を準備しています…', 'Preparing your stamp…'));
+    status.setAttribute('role', 'status');
+    body.append(canvas, paragraph('tg-message', text), status);
+    panel(shareLabel, body);
+    const screen = top();
+    const failed = () => {
+      status.textContent = t('切手を準備できませんでした。戻ってもう一度お試しください。', 'Could not prepare the stamp. Go back and try again.');
+    };
+    try {
+      canvas.getContext('2d').drawImage(image, 0, 0);
+      canvas.toBlob(blob => {
+        if (top() !== screen) return;
+        if (!blob) return failed();
+        addShareActions(body, screen, status, blob, name, text);
+      }, 'image/png');
+    } catch { failed(); }
+  }
+  function addShareActions(body, screen, status, blob, name, text) {
+    const filename = 'Antipode-'+name+'.png';
+    const save = document.createElement('a');
+    screen.downloadUrl = URL.createObjectURL(blob);
+    save.href = screen.downloadUrl;
+    save.download = filename;
+    save.textContent = t('切手を保存', 'Save stamp');
+    const compose = document.createElement('a');
+    compose.href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(text);
+    compose.target = '_blank';
+    compose.rel = 'noopener noreferrer';
+    compose.textContent = t('Xで投稿を作成', 'Compose on X');
+    const links = node('tg-share-links');
+    links.append(save, compose);
+    status.textContent = t('切手を保存してから、Xの投稿画面で画像を添付してね。', 'Save the stamp, then attach it to your post on X.');
+    body.append(links);
+    // 共有先にXが出ない端末でも、保存と投稿画面へのリンクを使えるようにする。
+    if (!navigator.share || !navigator.canShare || !window.File) return;
+    const files = [new File([blob], filename, {type:'image/png'})];
+    const data = {files, text};
+    try {
+      if (!navigator.canShare({files}) || !navigator.canShare(data)) return;
+    } catch { return; }
+    const hint = t('共有先でXを選んでね。Xがないときは、切手を保存して投稿画面で添付できます。', 'Choose X in the share menu. If X is missing, save the stamp and attach it on X.');
+    const native = button(icon('share') + t('画像と文を共有', 'Share image and text'), async () => {
+      native.disabled = true;
+      status.textContent = hint;
+      try { await navigator.share(data); }
+      catch (error) {
+        if (error.name !== 'AbortError') {
+          status.textContent = t('共有できませんでした。切手を保存してXで添付してね。', 'Could not share. Save the stamp and attach it on X.');
+        }
+      } finally { native.disabled = false; }
+    }, 'tg-primary');
+    status.before(native);
+    status.textContent = hint;
+  }
   function viewStamp(place, date, flag) {
     const card = cards.get(place.id);
     const body = node('tg-panel tg-collection');
@@ -222,19 +296,21 @@ window.createTravelGuide = function ({
       fallback.setAttribute('aria-hidden', 'true');
       frame.replaceChildren(fallback);
     };
-    if (card) {
-      const image = stampImage(card);
-      image.addEventListener('error', showFlag);
-      frame.append(image);
-    } else showFlag();
     const name = document.createElement('h3');
     name.textContent = place.n;
     const country = document.createElement('small');
     country.textContent = place.c;
     name.append(country);
     body.append(frame, name, paragraph('tg-collected', t('初めて向いた日　','First visit · ') + date));
-    if (card) body.append(fact(card));
-    else if (pendingMail.has(place.id)) body.append(node('tg-mail-key tg-mail-status', letter + pendingLabel));
+    if (card) {
+      const image = stampImage(card);
+      image.addEventListener('error', showFlag);
+      frame.append(image);
+      body.append(fact(card), shareButton(image, place.n));
+    } else {
+      showFlag();
+      if (pendingMail.has(place.id)) body.append(node('tg-mail-key tg-mail-status', letter + pendingLabel));
+    }
     body.append(button(t('この場所を知る','Explore this place')+icon('next'), () => describe(place), 'tg-primary'));
     panel(t('旅の切手','Travel stamp'), body);
   }
@@ -383,7 +459,8 @@ window.createTravelGuide = function ({
     if (first && lang === 'ja') result.append(place.n+'のスタンプを', document.createElement('br'), 'もらったよ');
     else result.textContent = first ? 'You got the '+place.n+' stamp!' :
       t('また、'+place.n+'を向けたね', 'You faced '+place.n+' again!');
-    body.append(stampImage(card), result, fact(card),
+    const image = stampImage(card);
+    body.append(image, result, fact(card), shareButton(image, place.n),
       button(albumLabel+icon('next'), () => showAlbum(place.id), 'tg-primary'), button(closeLabel, close, 'tg-quiet'));
     panel(todayLabel, body);
   }

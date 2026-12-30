@@ -307,17 +307,24 @@ window.createTravelGuide = function ({
     compose.target = '_blank';
     compose.rel = 'noopener noreferrer';
     compose.textContent = t('Xへ（文のみ）', 'X (text only)');
-    const links = node('tg-share-links');
+    const links = node('tg-share-links tg-save-first');
     links.append(save, compose);
     status.textContent = t('切手を保存してから、Xの投稿画面で画像を添付してね。', 'Save the stamp, then attach it to your post on X.');
     body.append(links);
-    // 共有先にXが出ない端末でも、保存と投稿画面へのリンクを使えるようにする。
-    if (!navigator.share || !navigator.canShare || !window.File) return;
-    const files = [new File([blob], filename, {type:'image/png'})];
-    const data = {files, text};
+    // PNGの準備中に別の操作へ移った人のフォーカスは動かさない。
+    function focusAction(action) {
+      if (document.activeElement !== screen.el) return;
+      action.focus({preventScroll:true});
+      action.scrollIntoView({block:'nearest'});
+    }
+    // 画像と文を一緒に共有できない場合は、まず切手を保存できるようにする。
+    let data;
     try {
-      if (!navigator.canShare({files}) || !navigator.canShare(data)) return;
-    } catch { return; }
+      if (!navigator.share || !navigator.canShare || !window.File) return focusAction(save);
+      const files = [new File([blob], filename, {type:'image/png'})];
+      data = {files, text};
+      if (!navigator.canShare({files}) || !navigator.canShare(data)) return focusAction(save);
+    } catch { return focusAction(save); }
     const hint = t('共有先でXを選んでね。投稿画面に切手がないときは、画像を保存して添付してね。', 'Choose X. If the image is missing from your post, save the stamp and attach it on X.');
     const native = button(icon('share') + t('画像と文を共有', 'Share image and text'), async () => {
       native.disabled = true;
@@ -329,8 +336,10 @@ window.createTravelGuide = function ({
         }
       } finally { native.disabled = false; }
     }, 'tg-primary');
+    links.classList.remove('tg-save-first');
     status.before(native);
     status.textContent = hint;
+    focusAction(native);
   }
   // 消印は詳細画面だけに重ねる。シェア用の画像・文には取得日を渡さない。
   function postmark(date) {

@@ -202,13 +202,15 @@ window.mountHatsumode = function ({ animal, owner, bell, preview }) {
     const text = h.post(entry);
     const container = actions.parentNode;
     actions.lastElementChild.remove();
-    const compose = el('a','hm-main','Xへ（文のみ）');
+    const save = actions.firstElementChild;
+    const compose = el('a','hm-save','Xへ（文のみ）');
     compose.href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(text);
     compose.target = '_blank'; compose.rel = 'noopener noreferrer';
     actions.append(compose);
     const note = hint('画像を保存してから、Xの投稿画面で添付してね。');
     container.insertBefore(el('p','hm-message',text),actions);
     container.insertBefore(note,actions);
+    let primary = save;
     try {
       const files = [new File([blob],filename,{type:'image/png'})];
       const data = { files,text };
@@ -221,10 +223,12 @@ window.mountHatsumode = function ({ animal, owner, bell, preview }) {
         },'hm-main');
         container.insertBefore(native,note);
         note.textContent = '共有先でXを選んでね。画像が付かないときは、保存してから添付できます。';
-        native.focus();
-      } else compose.focus();
-    } catch { compose.focus(); }
-    container.scrollTop = container.scrollHeight;
+        primary = native;
+      }
+    } catch { /* 画像共有を判定できない端末でも保存と手動添付は使える。 */ }
+    if (primary === save) save.className = 'hm-main';
+    primary.focus({preventScroll:true});
+    primary.scrollIntoView({block:'nearest'});
   }
   room.onclick = () => { fromRecords = false; listScroll = 0; home(); };
   records.hidden = false;

@@ -62,14 +62,17 @@
   font-size:.94rem;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;
 }
 @media(max-height:620px) {
+  .tg-preview canvas {width:min(58%,26vh);margin-bottom:10px}
+  .tg-preview .tg-message {font-size:.85rem;line-height:1.5;padding:10px}
   .tg-collection .tg-frame {padding:2px 0 7px}
   .tg-collection .tg-frame img {width:min(65%,26vh)}
   .tg-screen .tg-share {margin-top:9px}
   .tg-screen .tg-share + .tg-primary {margin-top:7px}
 }
+.tg-preview :is(.tg-primary, a[download]) {scroll-margin-bottom:18px}
 .tg-share-links {display:flex;gap:9px;margin-top:14px}
 .tg-share-links a {flex:1;padding:6px;text-decoration:none}
-.tg-share-links a:last-child {background:#ffe1a6;color:#392411}
+.tg-share-links.tg-save-first a:first-child {background:#ffe1a6;color:#392411}
 .tg-check h3,.tg-result {font-size:1.27rem;font-weight:700;line-height:1.55;margin:8px 0 16px}
 .tg-check details {text-align:left;font-size:.94rem}
 .tg-check summary {padding:10px 0;color:#ffda99;cursor:pointer}

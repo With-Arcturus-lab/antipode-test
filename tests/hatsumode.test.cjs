@@ -103,3 +103,44 @@ test('コンパス拒否時に参拝や手動操作を開始しない',async()=>
   const f=fixture();f.sensors.askCompass=async()=>false;f.start();await f.ready();f.advance(9000);
   assert.equal(f.stats.denied,1);assert.equal(f.stats.active,false);assert.equal(f.stats.received,0);
 });
+
+function midnightVisit() {
+  let now = new Date(2027,0,15,23,59,59,999), finish;
+  const localStorage = storage(), nodes = [];
+  function element(tag) {
+    const node = { tag, style:{}, append(){}, prepend(){}, setAttribute(){}, focus(){},
+      replaceChildren(){}, showModal(){this.open=true} };
+    nodes.push(node);
+    return node;
+  }
+  const room = element('button');
+  const document = { body:element('body'), createElement:element,
+    getElementById:id=>id==='roomEma' ? room : element('button') };
+  const window = { HTMLDialogElement:class{}, addEventListener(){}, Hatsumode:{...h,today:()=>now},
+    HatsumodeArt:{ load:async()=>({}), view(){}, ema:async()=>({toBlob:done=>done({})}) },
+    createHatsumodeVisit:()=>({stop(){},start(stage,place,animal,done){finish=done}}) };
+  vm.runInNewContext(readEvent('event'),{window,document,localStorage,URL:{createObjectURL:()=>''}});
+  const app = window.mountHatsumode({animal:()=>'tanuki',owner:()=>'test',preview:false});
+  room.onclick();
+  nodes.find(n=>n.textContent==='お参りにいく').onclick();
+  nodes.find(n=>n.className==='hm-row').onclick();
+  return {
+    start: nodes.find(n=>n.textContent==='この場所を向く').onclick,
+    midnight(){now=new Date(2027,0,16); app.refresh(); assert.equal(room.hidden,true)},
+    get finish(){return finish}, records:()=>h.read(localStorage,'antipode-ema-test')
+  };
+}
+test('1月15日23:59:59.999に「この場所を向く」を押せば16日に完了しても15日付の絵馬を受け取れる',()=>{
+  const v=midnightVisit();
+  v.start(); v.midnight();
+  assert.equal(v.records().length,0);
+  v.finish();
+  assert.equal(v.records().length,1);
+  assert.equal(h.label(v.records()[0]),'2027年1月15日');
+});
+test('紹介を開いたまま1月16日になっても新しい参拝は開始できない',()=>{
+  const v=midnightVisit();
+  v.midnight(); v.start();
+  assert.equal(v.finish,undefined);
+  assert.equal(v.records().length,0);
+});

@@ -110,7 +110,9 @@ window.mountHatsumode = function ({ animal, owner, bell, preview }) {
     if (old) b.append(button('今年の絵馬を見る',()=>showEma(old,()=>detail(p)),'hm-link'));
   }
   function pray(p) {
-    if (!h.available(day())) return home();
+    // 「この場所を向く」を押した日を使い、最終日の参拝も日付をまたいで完了できるようにする。
+    const startedAt = day();
+    if (!h.available(startedAt)) return home();
     const chosen = animal(), name = storageKey();
     const b = screen(p.name,() => detail(p),'hm-approach');
     const stage = el('div','hm-stage');
@@ -139,13 +141,12 @@ window.mountHatsumode = function ({ animal, owner, bell, preview }) {
     stage.append(el('div','hm-snow'),pet,sparks,line,compass,pad);
     b.append(stage);
     visit.start(stage,p,chosen,() => {
-      const date = day();
-      if (!h.available(date) || name !== storageKey()) return home();
+      if (name !== storageKey()) return home();
       let result;
-      try { result = h.receive(localStorage,name,date,p.id,chosen); }
+      try { result = h.receive(localStorage,name,startedAt,p.id,chosen); }
       catch {
         // 保存できないときも画像だけは持ち帰れる。
-        return showEma({ id:p.id, animal:chosen, year:date.getFullYear(), day:date.getDate() },list,
+        return showEma({ id:p.id, animal:chosen, year:startedAt.getFullYear(), day:startedAt.getDate() },list,
           '端末に記録できませんでした。画像を保存してね。');
       }
       if (!result) return home();

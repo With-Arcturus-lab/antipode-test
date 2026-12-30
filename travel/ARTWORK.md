@@ -977,3 +977,17 @@ Antipode の動物原画と既存の絵はがき（東京・ロンドン）、�
 - 旅先の出典　[トロピカル・ノース・クイーンズランド観光局「ケアンズ近郊の滝」](https://tropicalnorthqueensland.org.au/things-to-do/rainforest/freshwater-swimming/swimmable-waterfalls/)
 - [利用条件の確認先](https://www.business.qld.gov.au/industries/hospitality-tourism-sport/tourism/starting-up/regulations/parks-recreation-forests/filming-photography)　クイーンズランド州の公園内での商用撮影に関する案内を確認。特定の国立公園の滝や先住民の意匠は取り入れず、熱帯林の水辺を創作した。
 - 目視比較　滝の周りを青いチョウの群れが舞う例が多い。一羽のノウサギの耳に一匹だけがとまる瞬間を描いた。
+
+## イリオモテヤマネコの切手7枚の改訂
+
+2026-12-30（日本時間）。テスト版では[ケベック・シティーの切手](stamps/quebeccity-stamp.webp)をドットの大きさと陰影の見本にして、各地のヤマネコと持ち物の周囲を image_gen で描き直した。ウユニは水面への映り込みも調整。変更前の掲載画像をもとに、512 × 512 px の透過 PNG を作成し、透過を維持して WebP に書き出した。上記の初稿の制作記録を残し、今回の配信サイズを以下に記す。絵はがきと場所IDは変更していない。
+
+| 旅先 | 修正版 | 容量（バイト） |
+| --- | --- | ---: |
+| ウユニ | [切手](stamps/uyuni-stamp.webp) | 118,606 |
+| クイーンズタウン | [切手](stamps/queenstown-stamp.webp) | 119,308 |
+| ナイロビ | [切手](stamps/nairobi-stamp.webp) | 118,382 |
+| クスコ | [切手](stamps/cusco-stamp.webp) | 118,814 |
+| グアナファト | [切手](stamps/guanajuato-stamp.webp) | 118,430 |
+| バンコク | [切手](stamps/bangkok-stamp.webp) | 119,404 |
+| イスタンブール | [切手](stamps/istanbul-stamp.webp) | 118,452 |

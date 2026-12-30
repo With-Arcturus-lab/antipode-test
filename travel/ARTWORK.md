@@ -1,6 +1,6 @@
 # 「世界を向く」絵はがきと切手の制作記録
 
-テスト版で使用している4都市の8点を収録しています。各都市の欄にキャラクター入りの版の制作日と指示文を、末尾の[元絵の出どころ](#元絵の出どころ)にキャラクターを加える前の風景と切手の記録をまとめました。日付は日本時間です。
+この台帳には、テスト版のうち下記10か所の絵はがきと切手、計20点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。
 
 | 旅先 | 絵はがき | 切手 |
 | --- | --- | --- |
@@ -8,6 +8,12 @@
 | パリ | [絵はがき](illustrations/paris-yamane.png) | [切手](stamps/paris-yamane-stamp.webp) |
 | エディンバラ | [絵はがき](illustrations/edinburgh-usagi.png) | [切手](stamps/edinburgh-stamp.webp) |
 | ロンドン | [絵はがき](illustrations/london-shimaenaga.png) | [切手](stamps/london-shimaenaga-stamp.webp) |
+| サントリーニ島 | [絵はがき](illustrations/santorini.png) | [切手](stamps/santorini-stamp.webp) |
+| ヴェネツィア | [絵はがき](illustrations/venice.png) | [切手](stamps/venice-stamp.webp) |
+| カッパドキア | [絵はがき](illustrations/cappadocia.png) | [切手](stamps/cappadocia-stamp.webp) |
+| ウユニ | [絵はがき](illustrations/uyuni.png) | [切手](stamps/uyuni-stamp.webp) |
+| 那覇 | [絵はがき](illustrations/naha.png) | [切手](stamps/naha-stamp.webp) |
+| ロヴァニエミ | [絵はがき](illustrations/rovaniemi.png) | [切手](stamps/rovaniemi-stamp.webp) |
 
 ## リスボン
 
@@ -137,6 +143,206 @@
 > In the near foreground, in the lower right corner inside the picture window beneath the clock tower, place ONE smiling bird, facing us and cradling its tiny vintage brown camera, just like image 2. A charming vacation photo moment. Let the bird fill about 25% of the full canvas width. Its face and camera should be clear at small size. The very bottom of its fluffy body can be cropped by the existing horizontal gold rule above the name band, a close foreground portrait safely in front of the scene. Keep the whole character INSIDE the picture area. Do not cover the bus front, tower, clock or lettering. Keep the bus windows empty.
 > Match the supplied sprite faithfully: one single plump round snow-white silhouette with no neck, no ears, tiny dark triangular beak, simple joyful closed eyes like two short upward arcs, chestnut wings with darker tips holding the camera. Tiny stepped cream and peach highlights from street lights, crisp square pixel clusters and warm brown pixel outline. Keep it simple. No extra limbs, no clothing, no text on the camera, no other characters.
 > Retain the large scarlet double-decker, two round glowing headlamps, streetlamp, wet reflections, Thames, illuminated clock tower, indigo sky and stars. Preserve the original bold 16-bit pixel art. Retain the exact full square stamp outline perfectly straight and front-on, cream paper with regular stepped perforations on all four edges, navy outlines, fine gold border, and the bottom navy name band reading exactly "LONDON" in widely spaced uppercase cream pixel letters with a gold four-point star on each side. All four corners visible, equal narrow transparent margins. True transparent alpha outside and in the notches only, solid opaque artwork inside. No tilt, shadow, mockup, background, watermark, extra lettering or numbers.
+
+## 追加6か所の制作記録
+
+制作資料の `manifest.json` にある12点の記録をもとに、制作日・ツール・参照画像・指示の内容をまとめました。生成時の指示は要約のみが残っており、下記では重複した表現を整理しています。モデル名は記録されていません。
+
+制作時の確認は、各地の検索結果1件との目視比較までです。逆画像検索、権利確認、本番への採用承認は未完了です。
+
+2026年12月30日、テスト版の切手6枚を Node.js の sharp で WebP に再圧縮しました。画像の再生成やサイズ変更は行わず、透明度は全画素で元の配信用ファイルと一致することを確認しました。容量は 1 KB を 1,000 バイトとして記載しています。
+
+### サントリーニ島
+
+#### サントリーニ島の絵はがき
+
+- 画像　[illustrations/santorini.png](illustrations/santorini.png)
+- 素材ID　`antipode-santorini-illustration-20261230`
+- 制作日　2026-12-30
+- 使用ツール　ChatGPT Image Generation
+- キャラクター　シマエナガ
+- 参照画像　[リスボンの絵はがき](illustrations/lisbon-momonga.png)、オーナー提供の5匹の横向きシート
+- 原画　`illustrations/santorini.png`（1847 × 851 px、PNG）
+- 配信用　358 × 165 px、PNG
+
+**生成時の指示（要約）**
+
+白い家並みと青いドームが見えるサントリーニ島で、シマエナガが夕日を眺める。キャラクターは原画の丸い体形を保つ。リスボンの絵はがきに横長の構図とドットの密度をそろえる。文字や枠は入れない。
+
+#### サントリーニ島の切手
+
+- 画像　[stamps/santorini-stamp.webp](stamps/santorini-stamp.webp)
+- 素材ID　`antipode-santorini-stamp-20261230`
+- 制作日　2026-12-30
+- 使用ツール　ChatGPT Image Generation
+- キャラクター　シマエナガ
+- 参照画像　[リスボンの切手](stamps/lisbon-momonga-stamp.webp)、オーナー提供の5匹の横向きシート
+- 原画　`stamps/santorini.png`（1254 × 1254 px、PNG）
+- 配信用　512 × 512 px、透過 WebP（品質 95、317.2 KB → 117.1 KB）
+
+**生成時の指示（要約）**
+
+白い家並みと青いドームが見えるサントリーニ島で、シマエナガが夕日を眺める。キャラクターは原画の丸い体形を保つ。リスボンの切手に枠とドットの密度をそろえる。地名帯は「SANTORINI」とし、目打ちのくぼみを透過させる。
+
+### ヴェネツィア
+
+#### ヴェネツィアの絵はがき
+
+- 画像　[illustrations/venice.png](illustrations/venice.png)
+- 素材ID　`antipode-venice-illustration-20261230`
+- 制作日　2026-12-30
+- 使用ツール　ChatGPT Image Generation
+- キャラクター　モモンガ
+- 参照画像　[リスボンの絵はがき](illustrations/lisbon-momonga.png)、オーナー提供の5匹の横向きシート
+- 原画　`illustrations/venice.png`（1847 × 851 px、PNG）
+- 配信用　358 × 165 px、PNG
+
+**生成時の指示（要約）**
+
+モモンガが運河を行くゴンドラからヴェネツィアの街並みを楽しむ。キャラクターは原画の丸い体形を保つ。リスボンの絵はがきに横長の構図とドットの密度をそろえる。文字や枠は入れない。
+
+#### ヴェネツィアの切手
+
+- 画像　[stamps/venice-stamp.webp](stamps/venice-stamp.webp)
+- 素材ID　`antipode-venice-stamp-20261230`
+- 制作日　2026-12-30
+- 使用ツール　ChatGPT Image Generation
+- キャラクター　モモンガ
+- 参照画像　[リスボンの切手](stamps/lisbon-momonga-stamp.webp)、オーナー提供の5匹の横向きシート
+- 原画　`stamps/venice.png`（1254 × 1254 px、PNG）
+- 配信用　512 × 512 px、透過 WebP（品質 90、351.8 KB → 116.1 KB）
+
+**生成時の指示（要約）**
+
+モモンガが運河を行くゴンドラからヴェネツィアの街並みを楽しむ。キャラクターは原画の丸い体形を保つ。リスボンの切手に枠とドットの密度をそろえる。地名帯は「VENEZIA」とし、目打ちのくぼみを透過させる。
+
+### カッパドキア
+
+#### カッパドキアの絵はがき
+
+- 画像　[illustrations/cappadocia.png](illustrations/cappadocia.png)
+- 素材ID　`antipode-cappadocia-illustration-20261230`
+- 制作日　2026-12-30
+- 使用ツール　ChatGPT Image Generation
+- キャラクター　タヌキ
+- 参照画像　[リスボンの絵はがき](illustrations/lisbon-momonga.png)、オーナー提供の5匹の横向きシート
+- 原画　`illustrations/cappadocia.png`（1847 × 851 px、PNG）
+- 配信用　358 × 165 px、PNG
+
+**生成時の指示（要約）**
+
+タヌキが気球から朝焼けに染まるカッパドキアの奇岩の谷を眺める。キャラクターは原画の丸い体形を保つ。リスボンの絵はがきに横長の構図とドットの密度をそろえる。文字や枠は入れない。
+
+#### カッパドキアの切手
+
+- 画像　[stamps/cappadocia-stamp.webp](stamps/cappadocia-stamp.webp)
+- 素材ID　`antipode-cappadocia-stamp-20261230`
+- 制作日　2026-12-30
+- 使用ツール　ChatGPT Image Generation
+- キャラクター　タヌキ
+- 参照画像　[リスボンの切手](stamps/lisbon-momonga-stamp.webp)、オーナー提供の5匹の横向きシート
+- 原画　`stamps/cappadocia.png`（1254 × 1254 px、PNG）
+- 配信用　512 × 512 px、透過 WebP（品質 93、328.1 KB → 119.3 KB）
+
+**生成時の指示（要約）**
+
+タヌキが気球から朝焼けに染まるカッパドキアの奇岩の谷を眺める。キャラクターは原画の丸い体形を保つ。リスボンの切手に枠とドットの密度をそろえる。地名帯は「CAPPADOCIA」とし、目打ちのくぼみを透過させる。
+
+### ウユニ
+
+#### ウユニの絵はがき
+
+- 画像　[illustrations/uyuni.png](illustrations/uyuni.png)
+- 素材ID　`antipode-uyuni-illustration-20261230`
+- 制作日　2026-12-30
+- 使用ツール　ChatGPT Image Generation
+- キャラクター　イリオモテヤマネコ
+- 参照画像　[リスボンの絵はがき](illustrations/lisbon-momonga.png)、オーナー提供の沖縄の2匹の四方向シート
+- 原画　`illustrations/uyuni.png`（1847 × 851 px、PNG）
+- 配信用　358 × 165 px、PNG
+
+**生成時の指示（要約）**
+
+空を映すウユニ塩原で、イリオモテヤマネコがカメラを構える。キャラクターは原画の丸い体形を保つ。リスボンの絵はがきに横長の構図とドットの密度をそろえる。文字や枠は入れない。
+
+#### ウユニの切手
+
+- 画像　[stamps/uyuni-stamp.webp](stamps/uyuni-stamp.webp)
+- 素材ID　`antipode-uyuni-stamp-20261230`
+- 制作日　2026-12-30
+- 使用ツール　ChatGPT Image Generation
+- キャラクター　イリオモテヤマネコ
+- 参照画像　[リスボンの切手](stamps/lisbon-momonga-stamp.webp)、オーナー提供の沖縄の2匹の四方向シート
+- 原画　`stamps/uyuni.png`（1254 × 1254 px、PNG）
+- 配信用　512 × 512 px、透過 WebP（品質 94、327.8 KB → 113.8 KB）
+
+**生成時の指示（要約）**
+
+空を映すウユニ塩原で、イリオモテヤマネコがカメラを構える。キャラクターは原画の丸い体形を保つ。リスボンの切手に枠とドットの密度をそろえる。地名帯は「UYUNI」とし、目打ちのくぼみを透過させる。
+
+### 那覇
+
+#### 那覇の絵はがき
+
+- 画像　[illustrations/naha.png](illustrations/naha.png)
+- 素材ID　`antipode-naha-illustration-20261230`
+- 制作日　2026-12-30
+- 使用ツール　ChatGPT Image Generation
+- キャラクター　ヤンバルクイナ
+- 参照画像　[リスボンの絵はがき](illustrations/lisbon-momonga.png)、オーナー提供の沖縄の2匹の四方向シート
+- 原画　`illustrations/naha.png`（1847 × 851 px、PNG）
+- 配信用　358 × 165 px、PNG
+
+**生成時の指示（要約）**
+
+赤瓦と花に囲まれた那覇・首里の石畳で、ヤンバルクイナがシーサーを見上げる。キャラクターは原画の丸い体形を保つ。リスボンの絵はがきに横長の構図とドットの密度をそろえる。文字や枠は入れない。
+
+#### 那覇の切手
+
+- 画像　[stamps/naha-stamp.webp](stamps/naha-stamp.webp)
+- 素材ID　`antipode-naha-stamp-20261230`
+- 制作日　2026-12-30
+- 使用ツール　ChatGPT Image Generation
+- キャラクター　ヤンバルクイナ
+- 参照画像　[リスボンの切手](stamps/lisbon-momonga-stamp.webp)、オーナー提供の沖縄の2匹の四方向シート
+- 原画　`stamps/naha.png`（1254 × 1254 px、PNG）
+- 配信用　512 × 512 px、透過 WebP（品質 87、375.0 KB → 115.5 KB）
+
+**生成時の指示（要約）**
+
+赤瓦と花に囲まれた那覇・首里の石畳で、ヤンバルクイナがシーサーを見上げる。キャラクターは原画の丸い体形を保つ。リスボンの切手に枠とドットの密度をそろえる。地名帯は「NAHA」とし、目打ちのくぼみを透過させる。
+
+### ロヴァニエミ
+
+#### ロヴァニエミの絵はがき
+
+- 画像　[illustrations/rovaniemi.png](illustrations/rovaniemi.png)
+- 素材ID　`antipode-rovaniemi-illustration-20261230`
+- 制作日　2026-12-30
+- 使用ツール　ChatGPT Image Generation
+- キャラクター　ノウサギ
+- 参照画像　[リスボンの絵はがき](illustrations/lisbon-momonga.png)、オーナー提供の5匹の横向きシート
+- 原画　`illustrations/rovaniemi.png`（1847 × 851 px、PNG）
+- 配信用　358 × 165 px、PNG
+
+**生成時の指示（要約）**
+
+雪のロヴァニエミに並ぶ木の家々と、小さな贈りものを抱えるノウサギを描く。キャラクターは原画の丸い体形を保つ。リスボンの絵はがきに横長の構図とドットの密度をそろえる。文字や枠は入れない。
+
+#### ロヴァニエミの切手
+
+- 画像　[stamps/rovaniemi-stamp.webp](stamps/rovaniemi-stamp.webp)
+- 素材ID　`antipode-rovaniemi-stamp-20261230`
+- 制作日　2026-12-30
+- 使用ツール　ChatGPT Image Generation
+- キャラクター　ノウサギ
+- 参照画像　[リスボンの切手](stamps/lisbon-momonga-stamp.webp)、オーナー提供の5匹の横向きシート
+- 原画　`stamps/rovaniemi.png`（1254 × 1254 px、PNG）
+- 配信用　512 × 512 px、透過 WebP（品質 92、348.9 KB → 116.7 KB）
+
+**生成時の指示（要約）**
+
+雪のロヴァニエミに並ぶ木の家々と、小さな贈りものを抱えるノウサギを描く。キャラクターは原画の丸い体形を保つ。リスボンの切手に枠とドットの密度をそろえる。地名帯は「ROVANIEMI」とし、目打ちのくぼみを透過させる。
 
 ## 元絵の出どころ
 

@@ -1,6 +1,6 @@
 # 「世界を向く」絵はがきと切手の制作記録
 
-この台帳には、テスト版のうち下記10か所の絵はがきと切手、計20点の制作記録を収録しています。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。
+この台帳には30か所の絵はがきと切手、計60点の制作記録を収録しています。テスト版の掲載はウルルを除く29か所です。最初の4都市は生成時の指示文の原文と[元絵の出どころ](#元絵の出どころ)を、[追加6か所](#追加6か所の制作記録)は制作資料に残る指示の要約を掲載しています。札幌以降の20か所は[制作記録と改訂履歴](#札幌以降の制作記録)にまとめました。
 
 | 旅先 | 絵はがき | 切手 |
 | --- | --- | --- |
@@ -14,6 +14,26 @@
 | ウユニ | [絵はがき](illustrations/uyuni.png) | [切手](stamps/uyuni-stamp.webp) |
 | 那覇 | [絵はがき](illustrations/naha.png) | [切手](stamps/naha-stamp.webp) |
 | ロヴァニエミ | [絵はがき](illustrations/rovaniemi.png) | [切手](stamps/rovaniemi-stamp.webp) |
+| 札幌 | [絵はがき](illustrations/sapporo.png) | [切手](stamps/sapporo-stamp.webp) |
+| シンガポール | [絵はがき](illustrations/singapore.png) | [切手](stamps/singapore-stamp.webp) |
+| マラケシュ | [絵はがき](illustrations/marrakesh.png) | [切手](stamps/marrakesh-stamp.webp) |
+| ニューヨーク | [絵はがき](illustrations/newyork.png) | [切手](stamps/newyork-stamp.webp) |
+| リオデジャネイロ | [絵はがき](illustrations/rio.png) | [切手](stamps/rio-stamp.webp) |
+| クイーンズタウン | [絵はがき](illustrations/queenstown.png) | [切手](stamps/queenstown-stamp.webp) |
+| カイロ | [絵はがき](illustrations/cairo.png) | [切手](stamps/cairo-stamp.webp) |
+| ナイロビ | [絵はがき](illustrations/nairobi.png) | [切手](stamps/nairobi-stamp.webp) |
+| ウルル（非掲載） | 保留 | 保留 |
+| タヒチ | [絵はがき](illustrations/tahiti.png) | [切手](stamps/tahiti-stamp.webp) |
+| ハバナ | [絵はがき](illustrations/havana.png) | [切手](stamps/havana-stamp.webp) |
+| クスコ | [絵はがき](illustrations/cusco.png) | [切手](stamps/cusco-stamp.webp) |
+| イグアスの滝 | [絵はがき](illustrations/iguazu.png) | [切手](stamps/iguazu-stamp.webp) |
+| 昭和基地 | [絵はがき](illustrations/syowa.png) | [切手](stamps/syowa-stamp.webp) |
+| 九份 | [絵はがき](illustrations/jiufen.png) | [切手](stamps/jiufen-stamp.webp) |
+| プラハ | [絵はがき](illustrations/prague.png) | [切手](stamps/prague-stamp.webp) |
+| バンフ | [絵はがき](illustrations/banff.png) | [切手](stamps/banff-stamp.webp) |
+| ツェルマット | [絵はがき](illustrations/zermatt.png) | [切手](stamps/zermatt-stamp.webp) |
+| ホイアン | [絵はがき](illustrations/hoian.png) | [切手](stamps/hoian-stamp.webp) |
+| グアナファト | [絵はがき](illustrations/guanajuato.png) | [切手](stamps/guanajuato-stamp.webp) |
 
 ## リスボン
 
@@ -343,6 +363,189 @@
 **生成時の指示（要約）**
 
 雪のロヴァニエミに並ぶ木の家々と、小さな贈りものを抱えるノウサギを描く。キャラクターは原画の丸い体形を保つ。リスボンの切手に枠とドットの密度をそろえる。地名帯は「ROVANIEMI」とし、目打ちのくぼみを透過させる。
+
+## 札幌以降の制作記録
+
+2026-12-30（日本時間）。制作資料とテスト版の配信ファイルを照合した。内容は構図・制作指示の要約。紹介文の出典は旅先の事実確認用で、画像の利用許諾を示すものではない。ここでは本番承認や逆画像検索の完了を意味しない。
+
+配信用の絵はがきは358 × 165 pxのPNG、切手は512 × 512 pxの外周透過WebP。容量は配信用ファイルのバイト数。原画の寸法は制作資料にあるもののみ記載する。
+
+### 札幌からクイーンズタウンまでの6か所
+
+提供資料 Antipode_travel_next6_stamps_postcards の manifest.json による。制作日は2026-12-30。ChatGPT Image Generation（モデル名未記録）で、リスボンの絵はがき・切手と提供された動物の横向きシートを参照。丸い体形を守り、風景画と目打ちのある地名入り切手を別構図にした。
+
+#### 札幌
+
+- 場所ID　`JP-札幌`　シマエナガ　テスト掲載
+- 絵はがき　[illustrations/sapporo.png](illustrations/sapporo.png)（123,416 バイト）　素材ID `antipode-sapporo-illustration-20261230`、原画 1847 × 851 px。札幌の雪景色と雪の城を眺めるマフラー姿のシマエナガ。
+- 切手　[stamps/sapporo-stamp.webp](stamps/sapporo-stamp.webp)（117,798 バイト）　素材ID `antipode-sapporo-stamp-20261230`、原画 1254 × 1254 px。雪の城とさっぽろテレビ塔を背景に旅するシマエナガの切手。
+- 旅先の出典　[雪まつりの歴史](https://www.snowfes.com/about/history/?stt_lang=en)
+
+#### シンガポール
+
+- 場所ID　`SG-シンガポール`　ヤンバルクイナ　テスト掲載
+- 絵はがき　[illustrations/singapore.png](illustrations/singapore.png)（133,992 バイト）　素材ID `antipode-singapore-illustration-20261230`、原画 1848 × 851 px。光るスーパーツリーをカメラとともに楽しむヤンバルクイナ。
+- 切手　[stamps/singapore-stamp.webp](stamps/singapore-stamp.webp)（119,352 バイト）　素材ID `antipode-singapore-stamp-20261230`、原画 1254 × 1254 px。夕刻のスーパーツリーとカメラを持つヤンバルクイナの切手。
+- 旅先の出典　[スーパーツリーの植物](https://www.gardensbythebay.com.sg/en/learn-with-us/explore-resources/articles/supertree-grove-and-supertree-observatory.html)
+
+#### マラケシュ
+
+- 場所ID　`MA-マラケシュ`　モモンガ　テスト掲載
+- 絵はがき　[illustrations/marrakesh.png](illustrations/marrakesh.png)（129,121 バイト）　素材ID `antipode-marrakesh-illustration-20261230`、原画 1847 × 851 px。幾何学模様のタイルが彩るマラケシュの中庭でミントティーを楽しむモモンガ。
+- 切手　[stamps/marrakesh-stamp.webp](stamps/marrakesh-stamp.webp)（117,648 バイト）　素材ID `antipode-marrakesh-stamp-20261230`、原画 1254 × 1254 px。マラケシュの中庭でミントティーを飲むモモンガの切手。
+- 旅先の出典　[ミントティーとおもてなし](https://www.visitmorocco.com/en/travel-info/food-drinks)
+
+#### ニューヨーク
+
+- 場所ID　`US-ニューヨーク`　ヤマネ　テスト掲載
+- 絵はがき　[illustrations/newyork.png](illustrations/newyork.png)（133,171 バイト）　素材ID `antipode-newyork-illustration-20261230`、原画 1847 × 851 px。秋のブルックリン橋を眺めながらベーグルを楽しむヤマネ。
+- 切手　[stamps/newyork-stamp.webp](stamps/newyork-stamp.webp)（117,674 バイト）　素材ID `antipode-newyork-stamp-20261230`、原画 1254 × 1254 px。ブルックリン橋とベーグルを持つヤマネのニューヨーク切手。
+- 旅先の出典　[ブルックリン橋の歴史](https://www.nyc.gov/html/dot/html/infrastructure/brooklyn-bridge.shtml)
+- 出典の変更　ブルックリン橋のリンクをニューヨーク市交通局の現行ページに変更。
+
+#### リオデジャネイロ
+
+- 場所ID　`BR-リオデジャネイロ`　タヌキ　テスト掲載
+- 絵はがき　[illustrations/rio.png](illustrations/rio.png)（138,678 バイト）　素材ID `antipode-rio-illustration-20261230`、原画 1848 × 851 px。ロープウェイからシュガーローフ山と湾を眺めるタヌキ。
+- 切手　[stamps/rio-stamp.webp](stamps/rio-stamp.webp)（117,528 バイト）　素材ID `antipode-rio-stamp-20261230`、原画 1254 × 1254 px。リオの湾とシュガーローフ山、ロープウェイに乗るタヌキの切手。
+- 旅先の出典　[ロープウェイの歴史](https://ri.bondinho.com.br/en/institucional)
+
+#### クイーンズタウン
+
+- 場所ID　`NZ-クイーンズタウン`　イリオモテヤマネコ　テスト掲載
+- 絵はがき　[illustrations/queenstown.png](illustrations/queenstown.png)（132,413 バイト）　素材ID `antipode-queenstown-illustration-20261230`、原画 1847 × 851 px。ワカティプ湖の桟橋から蒸気船を眺めるイリオモテヤマネコ。
+- 切手　[stamps/queenstown-stamp.webp](stamps/queenstown-stamp.webp)（118,368 バイト）　素材ID `antipode-queenstown-stamp-20261230`、原画 1254 × 1254 px。クイーンズタウンの湖と蒸気船、双眼鏡を持つイリオモテヤマネコの切手。
+- 旅先の出典　[蒸気船TSSアーンスロー](https://www.queenstownnz.co.nz/stories/post/things-you-may-not-know-about-the-tss-earnslaw/)
+
+### カイロから昭和基地までの8か所
+
+Antipode_23-30 の manifest.json、records/places.json、records/cairo.json による。背景と枠はリスボンの作例を参照し、OpenAI image_gen で制作。原画の動物を合成し、船べりや車体との重なりを調整した。
+
+2026-12-30 の色修正では、ウルルを除く7組について、既存アイコンと image_gen の配色見本を照らし合わせ、元の動物レイヤーの範囲だけを調整した。背景原画と配置は維持した。sharp で再出力し、切手の全画素の透明度が修正前と一致することを確認した。WebP再圧縮による微小な色差はある。
+
+#### カイロ
+
+- 場所ID　`EG-カイロ`　ニホンノウサギ　テスト掲載
+- 絵はがき　[illustrations/cairo.png](illustrations/cairo.png)（163,940 バイト）　原画合成、原画 1848 × 851 px。ナイル川の帆船の赤いクッションに座り、川面に映る夕日を眺めるノウサギ。対岸にはカイロの街と塔。
+- 切手　[stamps/cairo-stamp.webp](stamps/cairo-stamp.webp)（116,736 バイト）　原画合成、原画 1254 × 1254 px。夕暮れのカイロで、白い帆を張った船の先に座るノウサギ。
+- 旅先の出典　[カイロとギザ](https://www.experienceegypt.eg/en/city/1/le-caire-et-gizeh)
+- 色の基準　`icon_usagi.png`。
+
+#### ナイロビ
+
+- 場所ID　`KE-ナイロビ`　イリオモテヤマネコ　テスト掲載
+- 絵はがき　[illustrations/nairobi.png](illustrations/nairobi.png)（161,622 バイト）　原画合成、原画 1846 × 852 px。アカシアの木の下を歩くキリンと遠くの高層ビル。右の岩場でイリオモテヤマネコが双眼鏡を手にしている。
+- 切手　[stamps/nairobi-stamp.webp](stamps/nairobi-stamp.webp)（118,006 バイト）　原画合成、原画 1254 × 1254 px。朝の草原でキリンと向き合う、双眼鏡を持ったイリオモテヤマネコ。
+- 旅先の出典　[ナイロビ国立公園](https://kws.go.ke/park/nairobi-national-park/)
+- 色の基準　`icon_iriomote.png`。
+
+#### ウルル
+
+- 場所ID　`AU-ウルル`　ホンドタヌキ　掲載保留
+- 絵はがき　`illustrations/uluru.png`（147,380 バイト）　原画合成、原画 1846 × 852 px。夕暮れの赤い道でタヌキがカメラを手に、遠くのウルルに顔を向ける。
+- 切手　`stamps/uluru-stamp.webp`（115,080 バイト）　原画合成、原画 1254 × 1254 px。赤く染まったウルルと一番星。カメラを持つタヌキが手前に立つ。
+- 旅先の出典　[ウルルの日の出と夕日](https://uluru.gov.au/things-do/activities/sunrise-sunset/)
+- 公園の利用条件により掲載を保留。今回の画像修正の対象外。
+
+#### タヒチ
+
+- 場所ID　`PF-タヒチ`　ヤンバルクイナ　テスト掲載
+- 絵はがき　[illustrations/tahiti.png](illustrations/tahiti.png)（162,781 バイト）　原画合成、原画 1846 × 852 px。緑の山と青い海の間に続く黒い砂浜。波打ち際を帽子姿のヤンバルクイナが歩く。
+- 切手　[stamps/tahiti-stamp.webp](stamps/tahiti-stamp.webp)（116,996 バイト）　原画合成、原画 1254 × 1254 px。赤いハイビスカスのそばで、帽子をかぶったヤンバルクイナが大きな波を見ている。
+- 旅先の出典　[タハルウ・ビーチ](https://www.tahititourisme.com/natural-heritage/taharuu-beach/)
+- 色の基準　`icon_yanbaru.png`。
+
+#### ハバナ
+
+- 場所ID　`CU-ハバナ`　ヤマネ　テスト掲載
+- 絵はがき　[illustrations/havana.png](illustrations/havana.png)（164,806 バイト）　原画合成、原画 1846 × 852 px。海沿いに続くハバナの通り。帽子をかぶったヤマネが桃色のクラシックカーに乗っている。
+- 切手　[stamps/havana-stamp.webp](stamps/havana-stamp.webp)（115,704 バイト）　原画合成、原画 1254 × 1254 px。ハバナのカラフルな街並みと、桃色のオープンカーから顔をのぞかせるヤマネ。
+- 旅先の出典　[ハバナの乗り物](https://www.cuba.travel/destinos/la-habana/transporte)
+- 色の基準　`icon_yamane.png`。オレンジ色の毛と耳の後ろから背中に伸びる濃い茶色のしまを明瞭にした。
+
+#### クスコ
+
+- 場所ID　`PE-クスコ`　イリオモテヤマネコ　テスト掲載
+- 絵はがき　[illustrations/cusco.png](illustrations/cusco.png)（169,857 バイト）　原画合成、原画 1844 × 853 px。坂道の先にクスコの広場と山並み。イリオモテヤマネコが色鮮やかな織物の上で地図を広げている。
+- 切手　[stamps/cusco-stamp.webp](stamps/cusco-stamp.webp)（119,738 バイト）　原画合成、原画 1254 × 1254 px。クスコの織物店の前で地図を開くイリオモテヤマネコ。
+- 旅先の出典　[クスコの歴史地区](https://www.peru.travel/experiences/city-tour-in-cusco-s-historic-center)
+- 色の基準　`icon_iriomote.png`。
+
+#### イグアスの滝
+
+- 場所ID　`AR-イグアスの滝`　ヤンバルクイナ　テスト掲載
+- 絵はがき　[illustrations/iguazu.png](illustrations/iguazu.png)（168,437 バイト）　原画合成、原画 1846 × 852 px。森の奥まで続く幾筋もの滝と虹。左手の展望台で、かばんを下げたヤンバルクイナが立ち止まる。
+- 切手　[stamps/iguazu-stamp.webp](stamps/iguazu-stamp.webp)（118,170 バイト）　原画合成、原画 1254 × 1254 px。虹のかかるイグアスの滝を展望台から眺めるヤンバルクイナ。
+- 旅先の出典　[イグアス国立公園](https://www.argentina.travel/en/news/ultimate-guide-for-a-getaway-in-the-iguazu-national-park)
+- 色の基準　`icon_yanbaru.png`。
+
+#### 昭和基地
+
+- 場所ID　`AQ-昭和基地`　ヤマネ　テスト掲載
+- 絵はがき　[illustrations/syowa.png](illustrations/syowa.png)（149,405 バイト）　原画合成、原画 1846 × 852 px。緑のオーロラが広がる南極の夜。温かなランプと湯気の立つカップの間で、ヤマネが絵はがきを見つめる。
+- 切手　[stamps/syowa-stamp.webp](stamps/syowa-stamp.webp)（110,980 バイト）　原画合成、原画 1254 × 1254 px。オーロラと赤い昭和基地を望む窓辺で絵はがきを持つヤマネ。
+- 旅先の出典　[昭和基地内分室（PDF）](https://www.post.japanpost.jp/notification/pressrelease/2024/03_tokyo/1017_01_02.pdf)、[オーロラの観測](https://nipr-blog.nipr.ac.jp/jare/20261007post-758.html)、[昭和基地について](https://www.nipr.ac.jp/antarctic/english/jarestations/)
+- 色の基準　`icon_yamane.png`。オレンジ色の毛と耳の後ろから背中に伸びる濃い茶色のしまを明瞭にした。
+
+### 九份からグアナファトまでの6か所
+
+Antipode_17-22 の manifest.json と records/masters.json による。既存5枚は提供済みの修正素材を使用し、元の生成日や生成指示は推定しない。新作7枚は2026-12-30に OpenAI image_gen で背景を制作し、原画の動物と小物を重ねた。九份とプラハの切手のみ配信用に再圧縮した。九份、バンフ、ホイアン、グアナファトは地球儀の一覧にも追加した。
+
+#### 九份
+
+- 場所ID　`TW-九份`　ニホンモモンガ　テスト掲載
+- 絵はがき　[illustrations/jiufen.png](illustrations/jiufen.png)（137,498 バイト）　提供済み素材。赤いちょうちんがともる九份の茶屋。窓辺のモモンガの向こうに山と街の明かりが広がる。
+- 切手　[stamps/jiufen-stamp.webp](stamps/jiufen-stamp.webp)（118,346 バイト）　提供済み素材。九份の石段を見下ろす茶屋でお茶を飲むモモンガ。
+- 旅先の出典　[九份茶坊](https://newtaipei.travel/en/shop/detail/208614)
+
+#### プラハ
+
+- 場所ID　`CZ-プラハ`　ニホンノウサギ　テスト掲載
+- 絵はがき　[illustrations/prague.png](illustrations/prague.png)（151,689 バイト）　新作、原画 1847 × 852 px。夕日に染まるプラハのカレル橋と丘の城。川沿いの石の上でノウサギが地図を広げる。
+- 切手　[stamps/prague-stamp.webp](stamps/prague-stamp.webp)（119,730 バイト）　提供済み素材。カレル橋の塔のそばで地図を読むノウサギ。
+- 旅先の出典　[カレル橋](https://prague.eu/en/objevujte/charles-bridge-karluv-most)
+
+#### バンフ
+
+- 場所ID　`CA-バンフ`　シマエナガ　テスト掲載
+- 絵はがき　[illustrations/banff.png](illustrations/banff.png)（138,420 バイト）　提供済み素材。雪山を映す青緑のモレーン湖。岩に腰を下ろしたシマエナガが赤いカヌーを眺める。
+- 切手　[stamps/banff-stamp.webp](stamps/banff-stamp.webp)（117,850 バイト）　新作、原画 1254 × 1254 px。モレーン湖のほとりにたたずむシマエナガと赤いカヌー。
+- 旅先の出典　[モレーン湖](https://www.banfflakelouise.com/experiences/moraine-lake)
+
+#### ツェルマット
+
+- 場所ID　`CH-ツェルマット`　ホンドタヌキ　テスト掲載
+- 絵はがき　[illustrations/zermatt.png](illustrations/zermatt.png)（141,570 バイト）　提供済み素材。木の家々の向こうにそびえるマッターホルン。赤い帽子のタヌキがベンチで地図を見る。
+- 切手　[stamps/zermatt-stamp.webp](stamps/zermatt-stamp.webp)（119,986 バイト）　新作、原画 1254 × 1254 px。ツェルマットのベンチで地図を広げる赤い帽子のタヌキ。
+- 旅先の出典　[マッターホルンの撮影スポット](https://zermatt.swiss/en/discover-experience/villages/zermatt/photopoints)
+
+#### ホイアン
+
+- 場所ID　`VN-ホイアン`　ヤマネ　テスト掲載
+- 絵はがき　[illustrations/hoian.png](illustrations/hoian.png)（157,313 バイト）　新作、原画 1847 × 851 px。夜のホイアン。川沿いに黄色い家々が並び、小舟のヤマネがランタンを手にしている。
+- 切手　[stamps/hoian-stamp.webp](stamps/hoian-stamp.webp)（116,420 バイト）　新作、原画 1254 × 1254 px。ホイアンの川に浮かぶ小舟でランタンを持つヤマネ。
+- 旅先の出典　[ホイアンの街歩き](https://vietnam.travel/things-to-do/7-things-to-do-hoi-an/)
+
+#### グアナファト
+
+- 場所ID　`MX-グアナファト`　イリオモテヤマネコ　テスト掲載
+- 絵はがき　[illustrations/guanajuato.png](illustrations/guanajuato.png)（166,239 バイト）　新作、原画 1847 × 851 px。山あいの色とりどりの家々と黄色い教会。見晴らしのよい石垣でイリオモテヤマネコが絵を描く。
+- 切手　[stamps/guanajuato-stamp.webp](stamps/guanajuato-stamp.webp)（115,810 バイト）　新作、原画 1254 × 1254 px。グアナファトの街を丘から描くイリオモテヤマネコ。
+- 旅先の出典　[ピピラ記念碑](https://guanajuato.mx/ciudad-patrimonio/atractivos/monumento-al-pipila/)
+
+## ウルルの保留と代替候補の下調べ
+
+2026-12-30 確認。[ウルル＝カタ・ジュタ国立公園](https://uluru.gov.au/news/information-about-film-and-photography-uluru-kata-tjuta-national-park/)では、公開・商用のために公園を描いた作品を作成・使用する場合にも許可またはライセンスが必要と案内している。テスト版では `AU-ウルル` の `ready` を `false` にした。地球儀の地点、過去の取得記録、画像ファイルはそのまま。画像の直接配信を止める設定ではない。本番に許諾未取得の画像を含めないよう、配信ファイルも別途点検する。
+
+以下は地球儀の既存地点から選んだ案。絵はがき・切手は未制作で、29か所には含めていない。
+
+| 場所と構図案 | 管理者の現地撮影ルール |
+| --- | --- |
+| シドニー・ボンダイビーチ。砂浜の曲線と朝の白波。防潮壁の壁画やロゴは描かない。 | [ウェイヴァリー市](https://www.waverley.nsw.gov.au/business-support/permits-and-registrations/using-a-public-space/filming-and-photography)の管理するビーチでの商用撮影は許可対象。個人撮影や所定の影響のない活動を除く。 |
+| ケアンズ・エスプラネード。引き潮の海と海岸沿いの木陰。彫刻の再現は避ける。 | [ケアンズ市](https://www.cairns.qld.gov.au/facilities-sport-leisure/Cairns-Esplanade/commercial-activities%2C-photography-and-busking)の管理地での商用撮影は非占用で無料の場合も許可が必要。 |
+| パース・キングスパーク。野花ごしに川と街を遠望。記念碑や作品の近景は避ける。 | [公園管理局](https://www.bgpa.wa.gov.au/filming-photography-and-media)は園内の商用撮影について許可・料金・条件を定めている。 |
+
+上記の撮影規程では、現地撮影や既存写真の利用を伴わず、自然景観を独自に描いてアプリで公開する場合の許可条項は確認できなかった。包括的な許諾を得たわけではない。構図確定前に個別条件を再確認する。[豪州著作権法第65・66・68条](https://www.legislation.gov.au/C1968A00063/2026-04-02/2026-04-02/text/original/epub/OEBPS/document_1/document_1.html)は公共の場所の常設彫刻等や建物を描く場合とその出版について規定している。第三者の写真・壁画やロゴの利用は別に確認する。
 
 ## 元絵の出どころ
 

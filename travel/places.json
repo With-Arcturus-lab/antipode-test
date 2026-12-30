@@ -221,5 +221,59 @@
       "aurora": "https://nipr-blog.nipr.ac.jp/jare/20261007post-758.html",
       "station": "https://www.nipr.ac.jp/antarctic/english/jarestations/"
     }
+  },
+  {
+    "id": "TW-九份",
+    "ready": true,
+    "illustration": "illustrations/jiufen.png",
+    "stamp": "stamps/jiufen-stamp.webp",
+    "sources": {
+      "guide": "https://newtaipei.travel/en/shop/detail/208614"
+    }
+  },
+  {
+    "id": "CZ-プラハ",
+    "ready": true,
+    "illustration": "illustrations/prague.png",
+    "stamp": "stamps/prague-stamp.webp",
+    "sources": {
+      "guide": "https://prague.eu/en/objevujte/charles-bridge-karluv-most"
+    }
+  },
+  {
+    "id": "CA-バンフ",
+    "ready": true,
+    "illustration": "illustrations/banff.png",
+    "stamp": "stamps/banff-stamp.webp",
+    "sources": {
+      "guide": "https://www.banfflakelouise.com/experiences/moraine-lake"
+    }
+  },
+  {
+    "id": "CH-ツェルマット",
+    "ready": true,
+    "illustration": "illustrations/zermatt.png",
+    "stamp": "stamps/zermatt-stamp.webp",
+    "sources": {
+      "guide": "https://zermatt.swiss/en/discover-experience/villages/zermatt/photopoints"
+    }
+  },
+  {
+    "id": "VN-ホイアン",
+    "ready": true,
+    "illustration": "illustrations/hoian.png",
+    "stamp": "stamps/hoian-stamp.webp",
+    "sources": {
+      "guide": "https://vietnam.travel/things-to-do/7-things-to-do-hoi-an/"
+    }
+  },
+  {
+    "id": "MX-グアナファト",
+    "ready": true,
+    "illustration": "illustrations/guanajuato.png",
+    "stamp": "stamps/guanajuato-stamp.webp",
+    "sources": {
+      "guide": "https://guanajuato.mx/ciudad-patrimonio/atractivos/monumento-al-pipila/"
+    }
   }
 ]

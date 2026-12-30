@@ -269,5 +269,71 @@
       "aurora": "Observing the aurora",
       "station": "Syowa Station"
     }
+  },
+  "TW-九份": {
+    "teaser": "Red lanterns light the hillside steps.",
+    "postcard": "With each step up the hill I could see a little more of the sea. I took a sip of tea. By the time the steam cleared, little lights had come on across the valley.",
+    "discovery": "One of Jiufen’s old houses has found a new life as a teahouse.",
+    "illustrationAlt": "A Japanese flying squirrel by the window of a lantern-lit teahouse overlooking the hills of Jiufen.",
+    "stampAlt": "A flying squirrel takes tea above the stone steps of Jiufen.",
+    "credit": "New Taipei City Travel",
+    "links": {
+      "guide": "Jiufen Teahouse"
+    }
+  },
+  "CZ-プラハ": {
+    "teaser": "A map and a bridge at sunset.",
+    "postcard": "On my map I can cross the bridge with one finger. On foot I keep stopping to follow the clouds in the river and count windows in the towers. I’m only halfway across!",
+    "discovery": "Charles Bridge in Prague is built of sandstone blocks and has towers at both ends.",
+    "illustrationAlt": "A hare studies a map beside the river as the sun sets on Charles Bridge and Prague Castle.",
+    "stampAlt": "A hare with a map near a tower on Charles Bridge.",
+    "credit": "Prague City Tourism",
+    "links": {
+      "guide": "Charles Bridge"
+    }
+  },
+  "CA-バンフ": {
+    "teaser": "A red canoe on turquoise water.",
+    "postcard": "A red canoe glided past and the snowy mountains came apart in the ripples. I waited on my rock and the peaks came back, one by one.",
+    "discovery": "Moraine Lake in Banff National Park lies in the Valley of the Ten Peaks.",
+    "illustrationAlt": "A long-tailed tit watches a red canoe on Moraine Lake beneath snowy peaks.",
+    "stampAlt": "A long-tailed tit and a red canoe by Moraine Lake.",
+    "credit": "Banff & Lake Louise Tourism",
+    "links": {
+      "guide": "Moraine Lake"
+    }
+  },
+  "CH-ツェルマット": {
+    "teaser": "A red hat and a pointed peak.",
+    "postcard": "I turned my map round on the bench until the mountain on the page lined up with the one in front of me. That pointed summit will guide me today.",
+    "discovery": "On a still day you can see the Matterhorn reflected in the Riffelsee near Zermatt.",
+    "illustrationAlt": "A raccoon dog in a red hat reads a map on a bench overlooking Zermatt and the Matterhorn.",
+    "stampAlt": "A raccoon dog with a red hat and map in Zermatt.",
+    "credit": "Zermatt Tourism",
+    "links": {
+      "guide": "Matterhorn viewpoints"
+    }
+  },
+  "VN-ホイアン": {
+    "teaser": "One lantern in the boat, one in the river.",
+    "postcard": "I held my lantern over the side of the boat. Another one appeared in the water, just the same colour. As the boat rocked, the two lights drifted together and apart.",
+    "discovery": "Colourful lanterns adorn the streets of Hoi An and the boats on the Thu Bon River.",
+    "illustrationAlt": "A dormouse holds a lantern in a small boat beside the yellow houses of Hoi An at night.",
+    "stampAlt": "A dormouse carries a lantern in a boat in Hoi An.",
+    "credit": "Vietnam Tourism",
+    "links": {
+      "guide": "Things to do in Hoi An"
+    }
+  },
+  "MX-グアナファト": {
+    "teaser": "Collecting colours on the hill.",
+    "postcard": "I drew the yellow tower and a pink house beside it. Every time I look up I spot a colour I missed. I think I’ll use every pencil in my box today.",
+    "discovery": "The monument to El Pípila on San Miguel hill offers a panoramic view of Guanajuato.",
+    "illustrationAlt": "An Iriomote cat sketches the yellow church and colourful hillside houses of Guanajuato.",
+    "stampAlt": "An Iriomote cat sketches Guanajuato from the hill.",
+    "credit": "Guanajuato.mx",
+    "links": {
+      "guide": "Monument to El Pípila"
+    }
   }
 }

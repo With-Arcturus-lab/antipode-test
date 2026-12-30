@@ -27,11 +27,9 @@ window.createTravelGuide = function ({
   const introLabel = t('場所を知る', 'Explore this place');
   const pendingLabel = t('お便り準備中', 'Postcard in preparation');
   const readyLabel = t('絵はがきあり', 'Postcard available');
-  const letter = '<svg class="tg-letter" aria-hidden="true" viewBox="0 0 24 18" shape-rendering="crispEdges">'+
-    '<path fill="#171e38" d="M1 0h22v1h1v16h-1v1H1v-1H0V1h1z"/>'+
-    '<path fill="#ebbc77" d="M1 1h22v15H1z"/><path fill="#ffe5af" d="M1 4l10 6-10 5zm22 0-10 6 10 5z"/>'+
-    '<path fill="#d39554" d="M1 3h22L12 12z"/><path fill="#fff1cb" d="M1 1h22v1L12 10 1 2zM2 15l10-6 10 6z"/>'+
-    '<path fill="#b93f39" d="M10 8h4v1h1v4h-1v1h-4v-1H9V9h1z"/><path fill="#ff9160" d="M10 9h3v1h-2v1h-1z"/></svg>';
+  const pixel = name => '<span class="tg-pixel tg-' + name + '" aria-hidden="true"></span>';
+  const book = pixel('album'), stamp = pixel('scenic'), letter = pixel('envelope'), postbox = pixel('postbox');
+  const collectedLabel = t('取得済み', 'Collected');
   function pendingPost(date) {
     const box = node('tg-pending', '<div class="tg-night" aria-hidden="true">'+letter+'</div>');
     box.append(paragraph('tg-mail-title', pendingLabel));
@@ -45,7 +43,6 @@ window.createTravelGuide = function ({
     back: '<path d="m15 5-7 7 7 7"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>',
     next: '<path d="m9 5 7 7-7 7"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
-    book: '<path d="M12 6Q6 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
     compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/>',
     pin: '<path d="M12 22S4 14 4 10a8 8 0 0 1 16 0q0 4-8 12Z"/><circle cx="12" cy="10" r="2.5"/>'
   };
@@ -126,24 +123,31 @@ window.createTravelGuide = function ({
     sheet.querySelector('.sheet').prepend(button(icon('back'), back, 'tg-back', backLabel));
     sheet.querySelector('.xClose').setAttribute('aria-label', closeLabel);
   }
-  // 検索で行が入れ替わるたびに、公開中の場所だけに封筒を付ける。
-  const listKey = node('tg-mail-key', letter + readyLabel);
+  // 絵はがきの公開状況と、向いた記録は別々に表示する。
+  const listKey = node('tg-mail-key tg-legend',
+    '<span>'+stamp+readyLabel+'</span><span>'+letter+t('準備中','In preparation')+'</span><span>'+postbox+collectedLabel+'</span>');
   byId('travelList').before(listKey);
-  const albumKey = node('tg-mail-key', '<span class="tg-waiting">'+letter+'</span>'+pendingLabel);
+  const albumKey = node('tg-mail-key tg-legend',
+    '<span>'+stamp+t('未取得','Not collected')+'</span><span>'+letter+pendingLabel+'</span>');
   byId('stampGrid').before(albumKey);
-  function decorateList() {
-    listKey.hidden = !cards.size;
+  const complete = node('tg-complete', pixel('trophy')+t('全旅先コンプリート！','All destinations collected!'));
+  byId('stampSummary').before(complete);
+  function decorateList(stamps) {
+    listKey.hidden = !cards.size && !pendingMail.size;
     list.querySelectorAll('.trow').forEach(row => {
-      if (!cards.has(row.dataset.id)) return;
-      const mark = node('tg-ready', letter);
+      const id = row.dataset.id;
+      const mark = row.querySelector('.st');
+      const status = cards.has(id) ? readyLabel : pendingMail.has(id) ? pendingLabel : '';
+      const got = !!stamps[id];
+      if (!status && !got) return;
+      mark.innerHTML = (got ? postbox : '') + (cards.has(id) ? stamp : status ? letter : '');
       mark.setAttribute('role', 'img');
-      mark.setAttribute('aria-label', readyLabel);
-      row.querySelector('.nm').after(mark);
+      mark.setAttribute('aria-label', [status, got && collectedLabel].filter(Boolean).join(t('、', ', ')));
     });
   }
   // スタンプ帳だけは取得済みなら切手から開く。未取得の絵柄は読み込まない。
-  function decorateAlbum() {
-    albumKey.hidden = !pendingMail.size;
+  function decorateAlbum(gotCount) {
+    complete.hidden = !places.length || gotCount !== places.length;
     album.querySelectorAll('.stamp[data-place-id]').forEach(cell => {
       const place = placesById.get(cell.dataset.placeId);
       if (!place) return;
@@ -172,13 +176,16 @@ window.createTravelGuide = function ({
         flag.append(badge);
       } else if (!got && (card || waiting)) {
         flag.hidden = true;
-        b.prepend(waiting ? node('tg-waiting', letter) : node('tg-stamp-outline'));
+        b.prepend(waiting ? node('tg-waiting', letter) : node('tg-stamp-outline', stamp));
       }
       const status = waiting ? pendingLabel : card ? readyLabel : '';
-      const action = got ? t('取得済み', 'Collected') : t('未取得', 'Not collected');
+      const action = got ? collectedLabel : t('未取得', 'Not collected');
       b.setAttribute('aria-label', [place.n, status, action].filter(Boolean).join(t('、', ', ')));
       cell.replaceWith(b);
     });
+    albumKey.firstElementChild.hidden = !album.querySelector('.tg-stamp-outline');
+    albumKey.lastElementChild.hidden = !pendingMail.size;
+    albumKey.hidden = albumKey.firstElementChild.hidden && albumKey.lastElementChild.hidden;
   }
   async function showAlbum(focusId) {
     if (!root.open) roomOpener = byId('roomStamps');
@@ -392,7 +399,7 @@ window.createTravelGuide = function ({
     const body = node('tg-panel', '<h3 class="tg-kicker">✦　'+t('今日のおすすめ先','Today’s pick')+'　✦</h3>');
     body.append(postcard(place, false), button(introLabel+icon('next'), () => describe(place), 'tg-primary'));
     const footer = node('tg-footer'), menu = node('tg-menu');
-    menu.append(button(icon('search')+t('場所を探す','Find a place'), showList), button(icon('book')+albumLabel, () => showAlbum()));
+    menu.append(button(icon('search')+t('場所を探す','Find a place'), showList), button(book+albumLabel, () => showAlbum()));
     footer.append(menu, button(t('地球の裏側を向く','Face the other side of Earth')+icon('next'), () => confirm(otherSide), 'tg-quiet'));
     panel(todayLabel, body, place, footer);
   }
@@ -484,7 +491,7 @@ window.createTravelGuide = function ({
       t('また、'+place.n+'を向けたね', 'You faced '+place.n+' again!');
     const image = stampImage(card);
     body.append(image, result, fact(card), shareButton(image, place.n),
-      button(albumLabel+icon('next'), () => showAlbum(place.id), 'tg-primary'), button(closeLabel, close, 'tg-quiet'));
+      button(book+albumLabel+icon('next'), () => showAlbum(place.id), 'tg-primary'), button(closeLabel, close, 'tg-quiet'));
     panel(todayLabel, body);
   }
   setInterval(updateClock, 15000);

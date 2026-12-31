@@ -35,7 +35,18 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, recon
   document.body.append(dialog);
   let downloadUrl, back, fromRecords, generation = 0;
   let listScroll = 0;
-  function refresh() { room.hidden = !h.available(day()); }
+  let boundaryTimer;
+  function refresh() {
+    const now = day();
+    room.hidden = !h.available(now);
+    if (preview) return;
+    // 通常は1分ごとの更新に任せ、開始と終了の直前だけ日本時間の0時にも更新する。
+    if (boundaryTimer != null) window.clearTimeout(boundaryTimer);
+    const { year } = h.tokyoDate(now);
+    const next = room.hidden ? (year+1)+'-01-01' : year+'-01-16';
+    const delay = Date.parse(next+'T00:00:00+09:00') - now.getTime();
+    boundaryTimer = delay > 0 && delay <= 120000 ? window.setTimeout(refresh,delay) : null;
+  }
   function cleanup() {
     generation++;
     updateGift = null;
@@ -109,7 +120,7 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, recon
   function list() {
     if (!h.available(day())) return home();
     const b = screen('お参りにいく',home);
-    const year = day().getFullYear();
+    const { year } = h.tokyoDate(day());
     const got = new Set((history() || []).filter(r => r.year === year).map(r => r.id));
     const badges = new Map();
     b.append(hint('お参りする場所を選んでね'));
@@ -141,7 +152,8 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, recon
       b.append(note);
     }
     b.append(button('この場所を向く',() => pray(p),'hm-main'));
-    const old = (history() || []).find(e => e.id === p.id && e.year === day().getFullYear());
+    const { year } = h.tokyoDate(day());
+    const old = (history() || []).find(e => e.id === p.id && e.year === year);
     if (old) b.append(button('今年の絵馬を見る',()=>showEma(old,()=>detail(p)),'hm-link'));
   }
   function pray(p) {
@@ -181,7 +193,8 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, recon
       try { result = h.receive(localStorage,name,startedAt,p.id,chosen); }
       catch {
         // 保存できないときも画像だけは持ち帰れる。
-        return showEma({ id:p.id, animal:chosen, year:startedAt.getFullYear(), day:startedAt.getDate() },list,
+        const { year, day:visitDay } = h.tokyoDate(startedAt);
+        return showEma({ id:p.id, animal:chosen, year, day:visitDay },list,
           '端末に記録できませんでした。画像を保存してね。');
       }
       if (!result) return home();

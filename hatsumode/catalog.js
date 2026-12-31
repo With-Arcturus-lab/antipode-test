@@ -33,8 +33,19 @@ window.Hatsumode = (() => {
   ];
   const animals = ['tanuki', 'shimaenaga', 'momonga', 'yamane', 'usagi', 'yanbaru', 'iriomote'];
   const zodiac = year => (year - 4) % 12;
-  const available = date => date.getMonth() === 0 && date.getDate() <= 15;
-  const today = preview => preview ? new Date(2027, 0, 1, 12) : new Date();
+  const tokyo = new Intl.DateTimeFormat('en-US', {
+    timeZone:'Asia/Tokyo', year:'numeric', month:'numeric', day:'numeric'
+  });
+  function tokyoDate(date) {
+    const parts = {};
+    for (const {type,value} of tokyo.formatToParts(date)) {
+      if (type !== 'literal') parts[type] = Number(value);
+    }
+    return parts;
+  }
+  const inSeason = ({month,day}) => month === 1 && day <= 15;
+  const available = date => inSeason(tokyoDate(date));
+  const today = preview => preview ? new Date('2027-01-01T12:00:00+09:00') : new Date();
   const label = entry => entry.year + '年1月' + entry.day + '日';
   const byId = new Map(places.map(p => [p.id, p]));
 
@@ -49,12 +60,13 @@ window.Hatsumode = (() => {
     return records.filter(valid);
   }
   function receive(storage, name, date, id, animal) {
-    if (!available(date) || !byId.has(id) || !animals.includes(animal)) return null;
-    const year = date.getFullYear();
+    const visit = tokyoDate(date);
+    if (!inSeason(visit) || !byId.has(id) || !animals.includes(animal)) return null;
+    const { year, day } = visit;
     const rows = read(storage, name);
     const prev = rows.find(r => r.year === year && r.id === id);
     if (prev) return { entry: prev, repeat: true };
-    const entry = { year, day: date.getDate(), id, animal };
+    const entry = { year, day, id, animal };
     storage.setItem(name, JSON.stringify([entry, ...rows]));
     return { entry, repeat: false };
   }
@@ -63,5 +75,5 @@ window.Hatsumode = (() => {
       'の方を向いて、新しい一年の幸せを祈りました。\n\n#Antipode #星空の初詣\nhttps://with-arcturus-lab.github.io/antipode/';
   }
   const offset = (target, heading) => (target - heading + 540) % 360 - 180;
-  return { places, byId, animals, zodiac, available, today, label, valid, read, receive, post, offset };
+  return { places, byId, animals, zodiac, available, today, tokyoDate, label, valid, read, receive, post, offset };
 })();

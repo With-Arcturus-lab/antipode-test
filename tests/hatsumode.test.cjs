@@ -14,12 +14,14 @@ function storage() {
   return { getItem: k=>items.get(k) || null, setItem: (k,v)=>items.set(k,v) };
 }
 
-test('初詣は現地の1/1〜1/15。プレビューはテスト版に限定',()=>{
-  assert.equal(h.available(new Date(2026,11,31,23,59)),false);
-  for (const d of [1,3,4,15]) assert.equal(h.available(new Date(2027,0,d,23,59)),true);
-  assert.equal(h.available(new Date(2027,0,16)),false);
-  assert.equal(h.available(new Date(2027,1,1)),false);
-  assert.equal(h.today(true).getFullYear(),2027);
+const jst = (year,month,day,hour=0,minute=0,second=0,ms=0) =>
+  new Date(Date.UTC(year,month,day,hour-9,minute,second,ms));
+test('初詣は日本時間の1/1〜1/15。プレビューはテスト版に限定',()=>{
+  assert.equal(h.available(jst(2026,11,31,23,59)),false);
+  for (const d of [1,3,4,15]) assert.equal(h.available(jst(2027,0,d,23,59)),true);
+  assert.equal(h.available(jst(2027,0,16)),false);
+  assert.equal(h.available(jst(2027,1,1)),false);
+  assert.equal(h.tokyoDate(h.today(true)).year,2027);
   assert.match(read('index.html'),/ENV.name === 'test' && params.get\('hatsumode'\) === '2027'/);
 });
 test('14か所の座標、固有IDと画像の対応。7匹と十二支の並び',()=>{
@@ -39,7 +41,7 @@ test('14か所の座標、固有IDと画像の対応。7匹と十二支の並び
 });
 test('同じ年・同じ参拝先では最初の動物と日付を保ち、翌年・別の場所・別の人の記録を分ける',()=>{
   const s=storage();
-  const get=(year,day,id='izumo',animal='tanuki')=>h.receive(s,'a',new Date(year,0,day),id,animal);
+  const get=(year,day,id='izumo',animal='tanuki')=>h.receive(s,'a',jst(year,0,day),id,animal);
   assert.equal(get(2027,1).repeat,false);
   const again=get(2027,5,'izumo','usagi');
   assert.equal(again.repeat,true);assert.equal(again.entry.animal,'tanuki');assert.equal(again.entry.day,1);
@@ -51,7 +53,7 @@ test('同じ年・同じ参拝先では最初の動物と日付を保ち、翌�
 test('記録が壊れていても勝手に上書きせず、共有文は年と参拝先だけから作る',()=>{
   const s=storage();
   s.setItem('a','invalid');
-  assert.throws(()=>h.receive(s,'a',new Date(2027,0,1),'izumo','tanuki'));
+  assert.throws(()=>h.receive(s,'a',jst(2027,0,1),'izumo','tanuki'));
   assert.equal(s.getItem('a'),'invalid');
   const message=h.post({id:'izumo',year:2027,nick:'秘密',account:'private',lat:35.88,share:'招待'});
   assert.match(message,/2027年.*星空の初詣/);assert.match(message,/出雲大社/);
@@ -105,7 +107,7 @@ test('コンパス拒否時に参拝や手動操作を開始しない',async()=>
 });
 
 function midnightVisit() {
-  let now = new Date(2027,0,15,23,59,59,999), finish;
+  let now = jst(2027,0,15,23,59,59,999), finish;
   const localStorage = storage(), nodes = [];
   function element(tag) {
     const node = { tag, style:{}, append(){}, prepend(){}, setAttribute(){}, focus(){},
@@ -116,7 +118,7 @@ function midnightVisit() {
   const room = element('button');
   const document = { body:element('body'), createElement:element,
     getElementById:id=>id==='roomEma' ? room : element('button') };
-  const window = { HTMLDialogElement:class{}, addEventListener(){}, Hatsumode:{...h,today:()=>now},
+  const window = { HTMLDialogElement:class{}, addEventListener(){}, setTimeout(){}, Hatsumode:{...h,today:()=>now},
     HatsumodeArt:{ load:async()=>({}), view(){}, ema:async()=>({toBlob:done=>done({})}) },
     createHatsumodeVisit:()=>({stop(){},start(stage,place,animal,done){finish=done}}) };
   vm.runInNewContext(readEvent('event'),{window,document,localStorage,URL:{createObjectURL:()=>''}});
@@ -126,7 +128,7 @@ function midnightVisit() {
   nodes.find(n=>n.className==='hm-row').onclick();
   return {
     start: nodes.find(n=>n.textContent==='この場所を向く').onclick,
-    midnight(){now=new Date(2027,0,16); app.refresh(); assert.equal(room.hidden,true)},
+    midnight(){now=jst(2027,0,16); app.refresh(); assert.equal(room.hidden,true)},
     get finish(){return finish}, records:()=>h.read(localStorage,'antipode-ema-test')
   };
 }

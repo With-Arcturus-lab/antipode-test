@@ -289,7 +289,7 @@ window.JAPANESE_ONLY = true;
         <input type="password" id="linkPass" name="password" autocomplete="current-password" placeholder="あいことば（6つのことば）">
         <div class="passTools"><span class="passHint jaOnly">ローマ字（例：aisatsu）でも入れられます。打ちはじめると候補が出ます。</span><button type="button" class="quiet tiny" data-show="linkPass">表示する</button></div>
         <div class="passChips" data-chips="linkPass"></div>
-        <p class="sub">この端末の記録は、入ったアカウントに足し合わされます。</p>
+        <p class="sub">いまは、別のアカウントへの切り替えはお休み中です。</p>
         <p class="aErr" id="linkErr" aria-live="polite"></p>
         <button type="submit" id="linkGo">入る</button>
       </form>
@@ -487,7 +487,7 @@ window.JAPANESE_ONLY = true;
   <div class="sheet asheet">
     <p class="sheetTitle">このアカウントに入りますか？</p>
     <div class="aBox"><small>ユーザーID</small><b id="linkAskId"></b></div>
-    <p class="sub">この端末の記録は、このアカウントに足し合わされます。</p>
+    <p class="sub">いまは、別のアカウントへの切り替えはお休み中です。</p>
     <p class="aErr" id="linkAskErr" aria-live="polite"></p>
     <div class="row"><button id="linkAskGo">入る</button><button class="quiet" id="linkAskNo">やめる</button></div>
   </div>
@@ -4357,6 +4357,7 @@ window.JAPANESE_ONLY = true;
       // 所属が変わる前に、この端末だけに残っている絵馬を先に送る。
       if (!wasNo && hatsumode && !await hatsumode.flush()) return '絵馬の同期ができませんでした。通信を確認してから、もう一度お試しください。';
       const r = await rpc('link_device', { u: uid, p: pass });
+      if (!r.ok && r.reason === 'paused') return 'いまは別のアカウントへの切り替えをお休みしています。この端末の記録はそのまま残っています。';
       if (!r.ok) return r.reason === 'locked' ? 'まちがいが続いたので、10分ほどおいてからためしてね' : 'ユーザーIDか、あいことばがちがうようです';
       saveCred({ userId: r.user_id, pass });
       try { localStorage.setItem('antipode-imported', r.user_id); localStorage.setItem('antipode-secret-shown', '1'); localStorage.setItem('antipode-pass-viewed', '1'); localStorage.setItem('antipode-first-done', '1'); } catch (_) {}

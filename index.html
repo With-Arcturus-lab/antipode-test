@@ -581,7 +581,7 @@ window.JAPANESE_ONLY = true;
 <script src="hatsumode/art.js?v=1"></script>
 <script src="hatsumode/visit.js?v=1"></script>
 <script src="hatsumode/sync.js?v=1"></script>
-<script src="hatsumode/event.js?v=5"></script>
+<script src="hatsumode/event.js?v=6"></script>
 <script src="travel/album.js?v=1"></script>
 <script src="travel/catalog.js?v=2"></script>
 <script src="travel/guide.js?v=14"></script>
@@ -4121,10 +4121,12 @@ window.JAPANESE_ONLY = true;
     try { localStorage.removeItem('antipode-first-done'); sessionStorage.setItem('antipode-gone', '1'); } catch (_) {}
     location.replace(location.pathname + location.search);
   }
-  async function initAccount() {
+  async function initAccount(retryId) {
     try {
       const { data } = await sb.auth.getSession();
       if (!data || !data.session) {
+        // 復旧時に新しい匿名ユーザーを作り、未送信の絵馬の持ち主を変えない。
+        if (retryId) throw Error('session unavailable');
         const r = await sb.auth.signInAnonymously();
         if (r.error) throw r.error;
       }
@@ -4136,6 +4138,7 @@ window.JAPANESE_ONLY = true;
         throw e;
       }
       const prev = loadCred();
+      if (retryId && (prev?.userId !== retryId || info.user_id !== retryId)) throw Error('account changed');
       // 前のアカウントがなくなっていて、サーバーが新しく作ってしまったとき：たずねずに作ったものなので、すぐ消してやり直す
       if (info.created && prev && prev.userId && prev.userId !== info.user_id) {
         await rpc('delete_my_account').catch(() => {});
@@ -4406,6 +4409,17 @@ window.JAPANESE_ONLY = true;
   // この端末にアカウントがまだないときは、勝手に作らない。「つくる」を押すか、ユーザーIDで入るまで待つ
   let noAcct = !loadCred();
   let accountP = noAcct ? Promise.resolve(false) : initAccount();
+  // 起動時の接続失敗だけを再試行する。復帰通知と履歴の操作が重なっても同じ処理を待つ。
+  async function reconnectAccount() {
+    // 最初の接続中に復帰通知が届いたときは、その成否を待ってから判断する。
+    if (!acctOffline) await accountP;
+    const id = loadCred()?.userId;
+    if (noAcct || !id || acctReady) return acctReady;
+    if (!acctOffline) return accountP;
+    acctOffline = false;
+    accountP = initAccount(id);
+    return accountP;
+  }
   if (noAcct && pendingLink) askLinkWhenReady();   // QRコードから：入るかどうかを聞くだけ（アカウントは作らない）
   // ===== 外に出る前に：「位置情報を使う」を選ぶまで、使い道を説明する =====
   // 「今は使わない」を選んでも初回の練習はできる。次の外出時にもう一度聞く。
@@ -4691,7 +4705,7 @@ window.JAPANESE_ONLY = true;
 
   hatsumode = window.mountHatsumode?.({
     animal: () => myAnimal, owner: () => tag(myId, 'ema'), bell: starTick,
-    rpc, testMode: ENV.name === 'test',
+    rpc, reconnectAccount, testMode: ENV.name === 'test',
     account: () => acctReady && loadCred()?.userId === myId ? myId : null,
     preview: ENV.name === 'test' && params.get('hatsumode') === '2027'
   });

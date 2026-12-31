@@ -1,6 +1,6 @@
 'use strict';
 // 初詣の入口・参拝先・記録・共有。準備中に閉じた画面へ遅れて戻らないようにする。
-window.mountHatsumode = function ({ animal, owner, bell, preview, account, rpc, testMode }) {
+window.mountHatsumode = function ({ animal, owner, bell, preview, account, reconnectAccount, rpc, testMode }) {
   const h = window.Hatsumode, art = window.HatsumodeArt;
   if (!h || !art || !window.createHatsumodeVisit || !window.HTMLDialogElement) return;
   const visit = window.createHatsumodeVisit({ bell });
@@ -10,10 +10,15 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, rpc, 
   const sync = window.createEmaSync?.({ account, key:storageKey, rpc,
     storage:{ getItem:k=>localStorage.getItem(k), setItem:(k,v)=>localStorage.setItem(k,v) } });
   const notSynced = '同期できませんでした。通信が戻ったら「これまでの絵馬」を開いてね。';
+  let updateGift;
   async function flush() {
     if (!sync) return true;
     const modes = testMode ? [false,true] : [false];
-    const done = await Promise.all(modes.map(mode => sync.run(mode,true)));
+    const done = await Promise.all(modes.map(mode => {
+      const work = sync.run(mode,true);
+      if (mode === preview) updateGift?.(work);
+      return work;
+    }));
     return done.every(Boolean);
   }
   function connected() {
@@ -33,6 +38,7 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, rpc, 
   function refresh() { room.hidden = !h.available(day()); }
   function cleanup() {
     generation++;
+    updateGift = null;
     visit.stop();
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     downloadUrl = null;
@@ -183,6 +189,13 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, rpc, 
     },error => detail(p,error));
   }
 
+  async function syncAlbum(stamp) {
+    if (!sync) return false;
+    // サーバーだけが復旧した場合は online が来ない。履歴からも再接続する。
+    if (!account()) await reconnectAccount();
+    // 接続完了時の connected() が一覧を描き直した場合も、古い処理はここで終える。
+    return generation === stamp && sync.run(preview);
+  }
   function album() {
     const b = screen('これまでの絵馬',fromRecords ? null : home,'hm-album');
     const rows = history();
@@ -192,8 +205,7 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, rpc, 
     b.append(status);
     drawRows(b,rows);
     const stamp = generation;
-    const pending = sync?.run(preview) || Promise.resolve(false);
-    pending.then(ok => {
+    syncAlbum(stamp).then(ok => {
       if (generation !== stamp) return;
       const latest = history() || rows;
       if (JSON.stringify(latest) !== JSON.stringify(rows)) {
@@ -230,14 +242,20 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, rpc, 
       const message = hint('絵馬を同期しています…');
       message.setAttribute('role','status');
       b.append(message);
-      pending.then(ok => {
-        if (generation !== stamp) return;
+      let latest;
+      updateGift = async work => {
+        if (latest === work) return;
+        latest = work;
+        message.textContent = '絵馬を同期しています…';
+        const ok = await work;
+        if (generation !== stamp || latest !== work) return;
         const current = history()?.find(r => r.year === entry.year && r.id === entry.id);
         if (ok && current && (current.day !== entry.day || current.animal !== entry.animal)) {
           return showEma(current,previous,'今年最初のお参りの絵馬です。');
         }
-        message.textContent = ok ? 'アカウントに保存しました。' : notSynced;
-      });
+        message.textContent = ok && current?.synced ? 'アカウントに保存しました。' : notSynced;
+      };
+      updateGift(pending);
     }
     try {
       const canvas = await art.ema(entry);
@@ -300,6 +318,10 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, rpc, 
   dialog.oncancel = e => { e.preventDefault(); if (back) back(); else close(); };
   window.addEventListener('pagehide', () => { if (dialog.open) close(); });
   refresh();
-  window.addEventListener('online', connected);
+  window.addEventListener('online', () => {
+    if (!sync) return;
+    if (account()) connected();
+    else reconnectAccount(); // 成功時は initAccount から connected が呼ばれる
+  });
   return { refresh, reset, close, connected, disconnect, flush };
 };

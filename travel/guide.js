@@ -37,7 +37,7 @@ window.createTravelGuide = function ({
   const shareLabel = t('Xでシェア', 'Share on X');
   const introLabel = t('場所を知る', 'Explore this place');
   const pendingLabel = t('お便り準備中', 'Postcard in preparation');
-  const readyLabel = t('絵はがきあり', 'Postcard available');
+  const readyLabel = t('切手と絵はがきあり', 'Stamp and postcard available');
   const pixel = name => '<span class="tg-pixel tg-' + name + '" aria-hidden="true"></span>';
   const book = pixel('album'), stamp = pixel('scenic'), letter = pixel('envelope'), postbox = pixel('postbox');
   const collectedLabel = t('取得済み', 'Collected');
@@ -576,5 +576,6 @@ window.createTravelGuide = function ({
   setInterval(updateClock, 15000);
   return { today, describe, showList, showAlbum, decorateList, decorateAlbum, close, celebrate,
     other: () => confirm(otherSide), hasCard: place => cards.has(place.id),
+    isPending: place => !place.antipode && pendingMail.has(place.id),
     isOpen: () => root.open };
 };

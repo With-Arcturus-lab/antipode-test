@@ -266,6 +266,7 @@ window.I18N = {
 "約{0}km": "About {0} km",
 "金色の光が正面に来るように、ゆっくり回ってみよう": "Slowly turn until the golden light is in front of you",
 "{0} のスタンプをもらったよ": "You got the {0} stamp",
+"{0}を向いた記録が残ったよ。切手ができたら届きます": "Your visit to {0} was recorded. The stamp will arrive when it is ready.",
 "今、地球をつきぬけて、反対側を向いています": "You’re facing straight through the Earth to the other side",
 "今、{0}のほうを向いています": "You’re facing {0}",
 "ほかの端末で入ったので、こちらは部屋に戻りました": "You entered on another device, so this one has gone back to your room",

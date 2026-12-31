@@ -30,7 +30,7 @@ window.JAPANESE_ONLY = true;
   if (q && L.indexOf(q) >= 0) { try { localStorage.setItem('antipode-lang', q); } catch (e) {} }
   window.LANG = lang;
   document.documentElement.lang = { ja: 'ja', en: 'en-GB', ko: 'ko', fr: 'fr', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant', it: 'it', es: 'es-419', pt: 'pt-BR' }[lang];
-  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=21"><\/script>');
+  if (lang !== 'ja') document.write('<script src="lang_' + lang + '.js?v=22"><\/script>');
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -585,7 +585,7 @@ window.JAPANESE_ONLY = true;
 <script src="hatsumode/event.js?v=10"></script>
 <script src="travel/album.js?v=1"></script>
 <script src="travel/catalog.js?v=2"></script>
-<script src="travel/guide.js?v=17"></script>
+<script src="travel/guide.js?v=18"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* gifuct-js 2.1.2 — GIFを1コマずつ取り出すための小さな部品
@@ -1788,6 +1788,7 @@ window.JAPANESE_ONLY = true;
     const id = travel.antipode ? 'antipode' : travel.id;
     const first = addStamp(id);
     if (guide?.hasCard(travel)) guide.celebrate(travel, first);
+    else if (first && guide?.isPending(travel)) toast(tr('{0}を向いた記録が残ったよ。切手ができたら届きます', travel.n), 5000);
     else if (first) toast(tr('{0} のスタンプをもらったよ', travel.antipode ? '🌏 ' + tr('地球の裏側') : flag(travel.cc) + ' ' + travel.n), 3500);
     $('tiHint').textContent = travel.antipode ? '今、地球をつきぬけて、反対側を向いています' : tr('今、{0}のほうを向いています', travel.n);
   }

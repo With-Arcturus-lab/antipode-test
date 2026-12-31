@@ -137,3 +137,41 @@ test('公開切手の旅先名を英語の投稿文にも使える', () => {
     assert.ok(window.I18N[place.n]?.trim(), row.id + ' の英語名がありません');
   }
 });
+
+test('準備中の初回だけ案内し、再訪時の取得日と従来のお知らせを維持する', () => {
+  const html = read('index.html');
+  const saved = {}, notices = [], celebrations = [], writes = [];
+  const ctx = {
+    travel: {id:'DE-ベルリン', n:'ベルリン', cc:'DE'},
+    guide: {
+      hasCard: p => p.id === 'FR-パリ',
+      isPending: p => p.id === 'DE-ベルリン',
+      celebrate: (p, first) => celebrations.push([p.id, first])
+    },
+    loadStamps: () => saved, newStamps: new Map(), dayKey: () => '2026-01-01',
+    localStorage: {setItem() {}}, remote: (name, args) => writes.push([name, args.place]),
+    signalAlignment() {}, $: () => ({}), toast: text => notices.push(text),
+    tr: (text, value) => text.replace('{0}', value), flag: cc => cc
+  };
+  for (const name of ['addStamp', 'travelFire']) {
+    const fn = html.match(new RegExp('^  function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?^  \\}', 'm'));
+    vm.runInNewContext(fn[0], ctx);
+  }
+  ctx.travelFire();
+  ctx.dayKey = () => '2026-01-02';
+  ctx.travelFire();
+  assert.deepEqual(notices, ['ベルリンを向いた記録が残ったよ。切手ができたら届きます']);
+  assert.equal(saved['DE-ベルリン'], '2026-01-01');
+  assert.deepEqual(writes, [['add_stamp', 'DE-ベルリン']]);
+  ctx.travel = {id:'FR-パリ', n:'パリ', cc:'FR'};
+  ctx.travelFire();
+  assert.deepEqual(celebrations, [['FR-パリ', true]]);
+  assert.equal(notices.length, 1);
+  ctx.travel = {antipode:true};
+  ctx.travelFire();
+  assert.equal(notices.at(-1), '🌏 地球の裏側 のスタンプをもらったよ');
+  ctx.guide = null;
+  ctx.travel = {id:'JP-札幌', n:'札幌', cc:'JP'};
+  ctx.travelFire();
+  assert.equal(notices.at(-1), 'JP 札幌 のスタンプをもらったよ');
+});

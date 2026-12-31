@@ -71,8 +71,10 @@
 }
 .tg-preview :is(.tg-primary, a[download]) {scroll-margin-bottom:18px}
 .tg-share-links {display:flex;gap:9px;margin-top:14px}
-.tg-share-links a {flex:1;padding:6px;text-decoration:none}
-.tg-share-links.tg-save-first a:first-child {background:#ffe1a6;color:#392411}
+.tg-share-links a, .tg-share-links .tg-share {flex:1;min-width:0;padding:6px;text-decoration:none;margin:0}
+.tg-preview .card-zoom {display:block;cursor:zoom-in}
+.tg-preview .share-card {display:block;width:100%;height:auto;aspect-ratio:2;object-fit:contain;border-radius:10px;margin-bottom:12px}
+.tg-preview a.tg-primary {display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;border-radius:99px;font-weight:bold;padding:8px}
 .tg-check h3,.tg-result {font-size:1.27rem;font-weight:700;line-height:1.55;margin:8px 0 16px}
 .tg-check details {text-align:left;font-size:.94rem}
 .tg-check summary {padding:10px 0;color:#ffda99;cursor:pointer}

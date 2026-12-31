@@ -128,6 +128,7 @@ function midnightVisit(index = 0) {
   nodes.filter(n=>n.className==='hm-row')[index].onclick();
   return {
     guide: nodes.find(n=>n.className==='hm-guide'),
+    get save(){return nodes.find(n=>n.download)},
     start: nodes.find(n=>n.textContent==='この場所を向く').onclick,
     midnight(){now=jst(2027,0,16); app.refresh(); assert.equal(room.hidden,true)},
     get finish(){return finish}, records:()=>h.read(localStorage,'antipode-ema-test')
@@ -168,4 +169,31 @@ test('全14か所の案内先は掲載元が分かる外部リンク。紹介を
     urls.add(a.href);
   }
   assert.equal(urls.size,14);
+});
+
+test('全14か所の絵馬は謹賀新年と参拝日を描き、読み上げと保存名にも社寺名を入れない',async()=>{
+  const window = {Hatsumode:h};
+  class Image {
+    set src(value){this.onload()}
+  }
+  const text = [];
+  const ctx = {drawImage(){},save(){},restore(){},beginPath(){},rect(){},clip(){},
+    ellipse(){},fill(){},fillText(value){text.push(value)}};
+  const document = {createElement:()=>({getContext:()=>ctx,setAttribute(k,v){this[k]=v}})};
+  vm.runInNewContext(readEvent('art'),{window,document,Image});
+  for (const [i,p] of h.places.entries()) {
+    const v = midnightVisit(i);
+    v.start();
+    v.finish();
+    await new Promise(resolve=>setImmediate(resolve));
+    const [entry] = v.records();
+    assert.equal(entry.id,p.id);
+    assert.equal(v.save.download,'Antipode-2027-ema.png');
+    text.length = 0;
+    const canvas = await window.HatsumodeArt.ema(entry);
+    assert.ok(text.includes('謹賀新年'));
+    assert.ok(text.includes(h.label(entry)));
+    assert.ok(!text.join('').includes(p.name));
+    assert.equal(canvas['aria-label'],'謹賀新年の絵馬　'+h.label(entry)+'　Antipode');
+  }
 });

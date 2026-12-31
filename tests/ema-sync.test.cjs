@@ -98,3 +98,57 @@ test('保存先の参拝先と動物がカタログと一致する',()=>{
   const sql=fs.readFileSync(path.join(__dirname,'../hatsumode/setup.sql'),'utf8');
   for (const value of [...h.byId.keys(),...h.animals]) assert.ok(sql.includes("'"+value+"'"));
 });
+
+test('通信失敗の確定前に online の未送信分同期が重なったら、最新の未送信分だけを一度再送する',async()=>{
+  let fail;
+  const a=device(({p_entries})=>a.calls.length===1 ? new Promise((_,reject)=>fail=reject) : p_entries);
+  const saved={...base,year:2026,synced:true};
+  a.put([base,saved]);
+  const first=a.sync.run(false);
+  assert.equal(a.sync.run(false,true),first);
+  a.put([other,base,saved]);
+  assert.equal(a.calls.length,1);
+  fail(Error('offline'));
+  assert.equal(await first,true);
+  assert.deepEqual(a.calls.map(c=>c.p_entries),[[base],[other,base]]);
+  assert.deepEqual(a.get(),[{...other,synced:true},{...base,synced:true},saved]);
+});
+test('復帰通知が連続して再送中にも届いても、失敗時の再送は一度で止める',async()=>{
+  const failures=[];
+  const a=device(()=>new Promise((_,reject)=>failures.push(reject)));
+  a.put([base]);
+  const first=a.sync.run(false);
+  a.sync.run(false,true); a.sync.run(false,true);
+  failures[0](Error('offline'));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(a.calls.length,2);
+  assert.equal(a.sync.run(false,true),first);
+  failures[1](Error('offline'));
+  assert.equal(await first,false);
+  assert.equal(a.calls.length,2);
+  assert.deepEqual(a.get(),[base]);
+});
+test('復帰通知の後に元の通信が成功したら再送しない',async()=>{
+  let done;
+  const a=device(()=>new Promise(resolve=>done=resolve));
+  a.put([base]);
+  const first=a.sync.run(false);
+  a.sync.run(false,true);
+  done([base]);
+  assert.equal(await first,true);
+  assert.equal(a.calls.length,1);
+  assert.deepEqual(a.get(),[{...base,synced:true}]);
+});
+test('復帰通知の後にアカウントを切り替えたり削除した場合は元の絵馬を再送しない',async()=>{
+  for (const change of [a=>a.owner.user='B',a=>a.owner.user=null,a=>a.sync.cancel(),a=>a.put([])]) {
+    let fail;
+    const a=device(()=>new Promise((_,reject)=>fail=reject));
+    a.put([base]);
+    const first=a.sync.run(false);
+    a.sync.run(false,true);
+    change(a);
+    fail(Error('offline'));
+    assert.equal(await first,false);
+    assert.equal(a.calls.length,1);
+  }
+});

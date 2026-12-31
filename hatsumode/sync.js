@@ -19,8 +19,9 @@ window.createEmaSync = function ({ account, key, rpc, storage }) {
     return [...rows.values()].sort((a,b) => b.year - a.year || b.day - a.day);
   }
 
-  async function exchange(user, preview, name, rows, stamp) {
+  async function exchange(user, preview, name, rows, stamp, job) {
     const current = () => generation === stamp && account() === user && key(preview) === name;
+    let retried = false;
     while (current()) {
       const outgoing = pending(rows).map(record);
       const controller = new AbortController();
@@ -28,7 +29,15 @@ window.createEmaSync = function ({ account, key, rpc, storage }) {
       let remote;
       try {
         remote = await rpc('sync_ema', { p_user_id:user, p_preview:preview, p_entries:outgoing }, controller.signal);
+      } catch {
+        // 通信中に復帰通知などで未送信分の同期を求められたら、失敗時に一度だけ再送する。
+        if (!job.retry || retried || !current()) return false;
+        retried = true;
+        rows = h.read(storage, name);
+        if (!pending(rows).length) return false;
+        continue;
       } finally { clearTimeout(timer); }
+      job.retry = false;
       if (!current() || !Array.isArray(remote)) return false;
       // 通信中に別の参拝が完了していても、保存済みの新しい絵馬を消さない。
       const latest = h.read(storage, name);
@@ -46,16 +55,21 @@ window.createEmaSync = function ({ account, key, rpc, storage }) {
   function run(preview, onlyPending = false) {
     try {
       const name = key(preview);
-      if (running.has(name)) return running.get(name);
+      const active = running.get(name);
+      if (active) {
+        if (onlyPending) active.retry = true;
+        return active.work;
+      }
       const rows = h.read(storage, name);
       if (onlyPending && !pending(rows).length) return Promise.resolve(true);
       const user = account();
       if (!user) return Promise.resolve(false);
-      const work = exchange(user, preview, name, rows, generation)
+      const job = { retry:false };
+      job.work = exchange(user, preview, name, rows, generation, job)
         .catch(() => false)
-        .finally(() => { if (running.get(name) === work) running.delete(name); });
-      running.set(name, work);
-      return work;
+        .finally(() => { if (running.get(name) === job) running.delete(name); });
+      running.set(name, job);
+      return job.work;
     } catch { return Promise.resolve(false); }
   }
   function cancel() {

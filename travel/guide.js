@@ -245,28 +245,54 @@ window.createTravelGuide = function ({
     image.addEventListener('error', () => action.remove());
     return action;
   }
-  // 保存と端末共有はプレビューと同じPNG。切手の外にタイトル画面と同じ書体で署名する。
+  const illustrationCredit = 'Illustrated with AI';
+  // プレビュー・保存・端末共有は同じPNG。切手は原寸で描き、下の余白に制作表記を入れる。
   function drawShareCard(canvas, image) {
-    canvas.width = canvas.height = 608;
+    canvas.width = canvas.height = 640;
+    const center = canvas.width / 2;
     const ctx = canvas.getContext('2d');
-    const night = ctx.createLinearGradient(0, 0, 0, 608);
+    const night = ctx.createLinearGradient(0, 0, 0, canvas.height);
     night.addColorStop(0, '#253e61');
     night.addColorStop(1, '#0b1429');
     ctx.fillStyle = night;
-    ctx.fillRect(0, 0, 608, 608);
-    ctx.drawImage(image, 48, 22, 512, 512);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, center - 256, 18, 512, 512);
+    ctx.save();
+    ctx.translate(center, 564);
     ctx.fillStyle = '#f6e7c8';
     ctx.font = 'bold 42px Georgia, "Times New Roman", serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Antipode', 304, 580, 228);
+    ctx.fillText('Antipode', 0, 14, 228);
     ctx.fillStyle = '#f4c775';
-    for (const x of [168, 440]) {
-      ctx.fillRect(x-2, 554, 4, 20);
-      ctx.fillRect(x-10, 562, 20, 4);
-      ctx.fillRect(x-5, 559, 10, 10);
+    for (const x of [-136, 136]) {
+      ctx.fillRect(x-2, -10, 4, 20);
+      ctx.fillRect(x-10, -2, 20, 4);
+      ctx.fillRect(x-5, -5, 10, 10);
     }
-    ctx.fillRect(64, 563, 82, 2);
-    ctx.fillRect(462, 563, 82, 2);
+    ctx.fillRect(-240, -1, 82, 2);
+    ctx.fillRect(158, -1, 82, 2);
+    ctx.fillStyle = '#f7d99e';
+    ctx.font = 'italic 34px Georgia, "Times New Roman", serif';
+    ctx.fillText(illustrationCredit, 0, 51);
+    ctx.restore();
+  }
+  function shareTerms() {
+    const terms = document.createElement('details');
+    terms.className = 'tg-share-terms';
+    const summary = document.createElement('summary');
+    summary.textContent = t('切手のシェア条件', 'Stamp sharing terms');
+    const permission = document.createElement('p');
+    permission.textContent = t(
+      'この画面で作った画像は、下部の「Antipode」と「' + illustrationCredit + '」（AIを使って制作）を残して、ご自身の旅の記録としてXに投稿できます。',
+      'You may post this image on X as a personal travel memory. Keep “Antipode” and “' + illustrationCredit + '” visible.'
+    );
+    const scope = document.createElement('p');
+    scope.textContent = t(
+      '投稿に必要な範囲で、Xの利用規約に定める画像の利用をXに許諾できます。画像の販売、広告への利用、他のアプリへの転用は対象外です。',
+      'You may grant X the license required by its terms for that post. This permission excludes sales, advertising and reuse in other apps.'
+    );
+    terms.append(summary, permission, scope);
+    return terms;
   }
   function previewShare(image, name) {
     // 切手の絵と公開の旅先名だけを使う。取得日や現在のURL（招待情報など）は渡さない。
@@ -277,10 +303,10 @@ window.createTravelGuide = function ({
     const body = node('tg-panel tg-check tg-preview');
     const canvas = document.createElement('canvas');
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', image.alt + ' · Antipode');
+    canvas.setAttribute('aria-label', image.alt + ' · Antipode · ' + t('AIを使って制作', illustrationCredit));
     const status = paragraph('tg-hint', t('切手を準備しています…', 'Preparing your stamp…'));
     status.setAttribute('role', 'status');
-    body.append(canvas, paragraph('tg-message', text), status);
+    body.append(canvas, paragraph('tg-message', text), shareTerms(), status);
     panel(shareLabel, body);
     const screen = top();
     const failed = () => {

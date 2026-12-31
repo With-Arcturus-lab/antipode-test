@@ -76,6 +76,10 @@
 .tg-check h3,.tg-result {font-size:1.27rem;font-weight:700;line-height:1.55;margin:8px 0 16px}
 .tg-check details {text-align:left;font-size:.94rem}
 .tg-check summary {padding:10px 0;color:#ffda99;cursor:pointer}
+.tg-preview .tg-share-terms {margin-top:6px;font-size:.87rem;color:#e1e7f0}
+.tg-share-terms summary {text-align:center;min-height:44px}
+.tg-share-terms p {margin:0 4px 10px}
+.tg-preview .tg-share-terms + .tg-primary {margin-top:6px}
 .tg-row {display:flex;align-items:center;gap:13px;padding:14px 0;font-size:.95rem;text-align:left;border-top:1px solid #ffffff24}
 .tg-row svg {width:26px;height:26px}
 .tg-row small {display:block;color:#cbd7e6;font-size:.86rem}

@@ -106,7 +106,7 @@ test('コンパス拒否時に参拝や手動操作を開始しない',async()=>
   assert.equal(f.stats.denied,1);assert.equal(f.stats.active,false);assert.equal(f.stats.received,0);
 });
 
-function midnightVisit() {
+function midnightVisit(index = 0) {
   let now = jst(2027,0,15,23,59,59,999), finish;
   const localStorage = storage(), nodes = [];
   function element(tag) {
@@ -125,8 +125,9 @@ function midnightVisit() {
   const app = window.mountHatsumode({animal:()=>'tanuki',owner:()=>'test',preview:false});
   room.onclick();
   nodes.find(n=>n.textContent==='お参りにいく').onclick();
-  nodes.find(n=>n.className==='hm-row').onclick();
+  nodes.filter(n=>n.className==='hm-row')[index].onclick();
   return {
+    guide: nodes.find(n=>n.className==='hm-guide'),
     start: nodes.find(n=>n.textContent==='この場所を向く').onclick,
     midnight(){now=jst(2027,0,16); app.refresh(); assert.equal(room.hidden,true)},
     get finish(){return finish}, records:()=>h.read(localStorage,'antipode-ema-test')
@@ -145,4 +146,26 @@ test('紹介を開いたまま1月16日になっても新しい参拝は開始�
   v.midnight(); v.start();
   assert.equal(v.finish,undefined);
   assert.equal(v.records().length,0);
+});
+
+test('全14か所の案内先は掲載元が分かる外部リンク。紹介を開くだけでは参拝しない',()=>{
+  const urls = new Set();
+  for (const [i,p] of h.places.entries()) {
+    const v = midnightVisit(i);
+    const a = v.guide;
+    assert.equal(a.tag,'a');
+    assert.equal(a.textContent,p.guide.label);
+    assert.match(a.textContent,/^.+｜.+$/);
+    assert.equal(a.href,p.guide.url);
+    assert.equal(a.target,'_blank');
+    assert.equal(a.rel,'noopener noreferrer');
+    const url = new URL(a.href);
+    assert.equal(url.protocol,'https:');
+    assert.equal(url.username + url.password + url.hash,'');
+    assert.equal(url.search,p.id==='takekoma' ? '?id=12041' : '');
+    assert.equal(v.finish,undefined);
+    assert.equal(v.records().length,0);
+    urls.add(a.href);
+  }
+  assert.equal(urls.size,14);
 });

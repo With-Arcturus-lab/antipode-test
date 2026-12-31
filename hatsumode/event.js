@@ -144,8 +144,14 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, recon
   }
   function detail(p, error) {
     const b = screen(p.name,list);
+    const guide = el('a','hm-guide',p.guide.label);
+    guide.href = p.guide.url;
+    guide.target = '_blank';
+    guide.rel = 'noopener noreferrer';
+    guide.setAttribute('aria-label',p.guide.label + '（新しいタブで開く）');
     b.append(thumbnail(p),el('p','hm-period',p.area + (p.id === 'ise' ? '　内宮' : '')),
-      el('p','hm-about',p.about),hint('この先で位置情報とコンパスを使います。\n今いる場所は絵馬に残りません。'));
+      el('p','hm-about',p.about),guide,
+      hint('お参りには位置情報とコンパスを使います。\n今いる場所は絵馬に残りません。'));
     if (error) {
       const note = el('p','hm-error',error);
       note.setAttribute('role','alert');

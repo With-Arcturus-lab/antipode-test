@@ -10,7 +10,7 @@ window.HatsumodeArt = (() => {
         img.onerror = () => { images.delete(name); reject(new Error(name)); };
       });
       images.set(name, pending);
-      img.src = 'hatsumode/' + name + '.webp';
+      img.src = 'hatsumode/' + name + '.webp' + (name === 'places' ? '?v=2' : '');
     }
     return images.get(name);
   }

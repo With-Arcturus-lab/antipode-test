@@ -271,9 +271,9 @@ window.createTravelGuide = function ({
     }
     ctx.fillRect(-240, -1, 82, 2);
     ctx.fillRect(158, -1, 82, 2);
-    ctx.fillStyle = '#f7d99e';
-    ctx.font = 'italic 34px Georgia, "Times New Roman", serif';
-    ctx.fillText(illustrationCredit, 0, 51);
+    ctx.fillStyle = '#c4b79e';
+    ctx.font = 'italic 24px Georgia, "Times New Roman", serif';
+    ctx.fillText(illustrationCredit, 0, 49);
     ctx.restore();
   }
   function shareTerms() {

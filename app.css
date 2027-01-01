@@ -946,3 +946,17 @@
     padding: 10px 16px; border-radius: 12px; background: rgba(10,14,32,.88); font-size: 13px; text-align: center; animation: toastIn .3s ease; }
   @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translateX(-50%); } }
   #info { opacity: .7; font-variant-numeric: tabular-nums; min-height: 1.4em; }
+
+  #keepHelp { display:grid; gap:12px; max-width:26em; }
+  #keepHelp p { margin:0; font-size:14px; line-height:1.65; text-align:left; }
+  #keepError:empty { display:none; }
+  #passRemind .sheet { max-height:90dvh; overflow:auto; }
+  #acctWords.masked:empty::before { content:'● ● ● ● ● ●'; }
+#passSection:not(.hidden),#qrSection:not(.hidden) {display:flex;flex-direction:column;gap:10px}
+#acctQrImg:empty,#transferNote:empty {display:none}
+#keepSaved {margin:12px auto 4px}
+#keepExtras summary {cursor:pointer;color:#ffdc9a}
+#keepHelp,#acctLogin {overflow-wrap:anywhere}
+#keepHelp p {line-height:1.6}
+#transferNote {white-space:pre-line;max-width:15em;align-self:center}
+#transferNote, #delTitle, #delErr {text-wrap:balance}

@@ -38,7 +38,7 @@ window.JAPANESE_ONLY = true;
 <title>Antipode</title>
 <link rel="icon" type="image/png" href="icon_tanuki.png" id="favIcon">
 <link rel="apple-touch-icon" href="icon_tanuki.png" id="touchIcon">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 <link rel="stylesheet" href="hatsumode/event.css?v=6">
 <link rel="stylesheet" id="travelStyle" href="travel/guide.css?v=10">
 </head>
@@ -216,12 +216,24 @@ window.JAPANESE_ONLY = true;
     <button class="textLink" id="echoSkip">やめておく</button>
   </div>
 </div>
-<!-- あいことばを残しておこう（一度だけ） -->
-<div id="passRemind" class="hidden">
+<!-- ヒントと実際の引き継ぎ情報を分ける -->
+<div id="passRemind" class="hidden" role="dialog" aria-labelledby="keepTitle">
   <div class="sheet asheet">
-    <p class="sheetTitle">あいことばを残しておこう</p>
-    <p class="sub">機種変更や、ほかの端末で入るときに使います。メモやスクショ、パスワードの保存で残しておいてね。</p>
-    <button id="passRemindGo">あいことばを見る</button>
+    <p class="sheetTitle" id="keepTitle">今日の思い出を、これからも。</p>
+    <p class="sub" id="keepAsk">お部屋に戻るための情報を控えたかな？</p>
+    <button id="passRemindGo">控え方を見る</button>
+    <div id="keepHelp" class="hidden">
+      <p>「ほかの端末で入るとき」で、ユーザーIDとあいことばの両方を、自分だけが見られる場所に控えてね。</p>
+      <p>控えも使える端末もなくすと、お部屋に戻れなくなることがあります。</p>
+      <p>ホーム画面に追加する前にも控えてね。もう一度「おかえり」が必要なことがあります。</p>
+      <details id="keepExtras"><summary>端末を共有する・譲るとき</summary>
+        <p>共用の端末では、ほかの人もお部屋を開けることがあります。あいことばやQRは見せないでね。</p>
+        <p>譲る前に、新しい端末でお部屋と記録を確かめてね。</p>
+      </details>
+      <button id="keepMenu">メニューを開く</button>
+
+      <p id="keepError" role="status"></p>
+    </div>
     <button class="textLink" id="passRemindLater">あとで</button>
   </div>
 </div>
@@ -245,15 +257,21 @@ window.JAPANESE_ONLY = true;
         <div class="nickRow"><input type="text" id="acctNick" maxlength="10" placeholder="まだありません" autocomplete="off"><button class="quiet tiny" id="acctNickSave">保存</button></div>
         <p class="nickNote">⚠ 本名や、本名が分かる名前は使わないでね。談話室で、ほかの人にも見えます。</p>
       </div>
+      <button class="textLink menuHide" id="keepOpen">お部屋に戻るための控え方</button>
       <button class="famItem menuHide" id="acctLoginOpen"><span class="grow">📱 ほかの端末で入るとき</span><span class="dot hidden" id="acctLoginDot"></span></button>
       <div id="acctLogin" class="hidden">
+      <p id="transferNote" class="sub" role="status"></p>
+      <button id="transferRetry" class="quiet hidden">もう一度ためす</button>
+      <div id="qrSection" class="hidden">
       <p class="sub">新しい端末では、アカウントを作る前に「おかえり」から入れます。<br>自分の端末でこのQRコードを読みとってもOK。人には見せないでね。</p>
+      <button id="qrShow" class="quiet">QRコードを表示</button>
       <div id="acctQr"><div id="acctQrImg" class="inviteQr"></div></div>
-      <p class="menuSec">カメラが使えないとき</p>
+      </div>
       <div class="aBox">
         <small>ユーザーID</small>
-        <b id="acctId">----</b>
+        <b id="acctId"></b>
       </div>
+      <div id="passSection" class="hidden">
       <div class="aBox">
         <small>あいことば</small>
         <div id="acctWords" class="masked"></div>
@@ -262,8 +280,10 @@ window.JAPANESE_ONLY = true;
       <p class="aWarn">📸 スクショかメモに残してね。<br>機種変更や、ほかの端末から入るときに使います。<br>人には見せないでね。</p>
       <div class="row">
         <button class="quiet" id="acctCopy">コピー</button>
-        <button class="quiet hidden" id="acctQrBtn">QRコード</button>
+
       </div>
+
+      <button id="prepareSave" class="quiet">パスワード保存の準備</button>
       <div id="pwWrap"></div>
       <iframe name="pwSink" id="pwSink" title="" tabindex="-1" aria-hidden="true"></iframe>
       <details id="pwHelp" class="hidden">
@@ -279,6 +299,8 @@ window.JAPANESE_ONLY = true;
         </ol>
         <p class="sub">次からは、ほかの端末でログインするときに自動で入力されます。</p>
       </details>
+      <button id="keepSaved" class="quiet">両方控えました</button>
+      </div>
       </div>
     </div>
     <p class="sub hidden" id="acctOffline">いまはサーバーにつながっていないので、記録はこの端末の中にだけ保存されています。</p>
@@ -582,7 +604,7 @@ window.JAPANESE_ONLY = true;
 <script src="hatsumode/art.js?v=5"></script>
 <script src="hatsumode/visit.js?v=1"></script>
 <script src="hatsumode/sync.js?v=2"></script>
-<script src="hatsumode/event.js?v=10"></script>
+<script src="hatsumode/event.js?v=11"></script>
 <script src="travel/album.js?v=1"></script>
 <script src="travel/catalog.js?v=2"></script>
 <script src="travel/guide.js?v=18"></script>
@@ -981,7 +1003,10 @@ window.JAPANESE_ONLY = true;
   if (!panoUrl) $('pano').style.backgroundImage = `url(${panoFile()})`;   // 外の景色：月を描き込んだ絵ができるまでの間
 
   // ===== 場面の切り替え =====
-  function go(name) { scenes.show(scene, name); }
+  function go(name) {
+    scenes.show(scene, name);
+    if (name === 'room' && typeof offerKeep === 'function') setTimeout(offerKeep, 900);
+  }
   const scenes = window.createAntipodeScenes({
     $,
     leave(previous, next) {
@@ -1649,8 +1674,12 @@ window.JAPANESE_ONLY = true;
     if (st[id]) return false;
     st[id] = dayKey(new Date());
     newStamps.set(id, st[id]);
-    try { localStorage.setItem('antipode-stamps', JSON.stringify(st)); } catch (_) {}
+    let stored=true;
+    try { localStorage.setItem('antipode-stamps', JSON.stringify(st)); } catch (_) { stored=false; }
+    // 端末の保存成否や案内の例外を、従来の送信依頼の条件にしない。
     remote('add_stamp', { place: id, d: st[id] });
+    if (!stored) return null;
+    try { if (typeof passRemindMaybe === 'function') passRemindMaybe('gift'); } catch {}
     return true;
   }
   // 一覧から外れた場所の記録は残し、現在の場所だけを数える。
@@ -1787,6 +1816,10 @@ window.JAPANESE_ONLY = true;
     signalAlignment();
     const id = travel.antipode ? 'antipode' : travel.id;
     const first = addStamp(id);
+    if (first === null) {
+      toast('端末には保存できませんでした。お部屋への保存は未確認です。', 5500);
+      return;
+    }
     if (guide?.hasCard(travel)) guide.celebrate(travel, first);
     else if (first && guide?.isPending(travel)) toast(tr('{0}を向いた記録が残ったよ。切手ができたら届きます', travel.n), 5000);
     else if (first) toast(tr('{0} のスタンプをもらったよ', travel.antipode ? '🌏 ' + tr('地球の裏側') : flag(travel.cc) + ' ' + travel.n), 3500);
@@ -4041,10 +4074,48 @@ window.JAPANESE_ONLY = true;
   if (PASS_WORDS !== WORDS) document.querySelectorAll('.passHint.jaOnly').forEach(e => e.classList.add('hidden'));
   const normId = u => String(u || '').normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^(.{4})(.{4})$/, '$1-$2');
 
+  // 引き継ぎ画面用だけの、ページを閉じるまでの照合情報。秘密は持たない。
+  // 公開IDを返す通常の起動と、作成しない閲覧用の照合を分ける。
+  // my_account は内部番号だけ。閲覧時に初めて得た番号を元の所属と推定しない。
+  let transferBinding=null, authEpoch=0, authSubject=null;
+  async function readMembership(startup=false) {
+    let timer;
+    try {
+      return await Promise.race([(async()=>{
+        const first=await sb.auth.getSession();
+        const subject=first.data?.session?.user?.id;
+        if(first.error || !subject) return null;
+        if(!startup){
+          const u=await sb.auth.getUser();
+          if(u.error || u.data?.user?.id!==subject) return null;
+        }
+        const r=await sb.rpc('my_account');
+        const last=await sb.auth.getSession();
+        if(r.error || last.error || last.data?.session?.user?.id!==subject ||
+            !(r.data===null || (typeof r.data==='string' && r.data))) return null;
+        return {subject,owner:r.data};
+      })(),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),startup?1800:5000)})]);
+    } catch { return null; } finally { clearTimeout(timer); }
+  }
   async function rpc(fn, args, signal) {
+    const bind=fn==='ensure_account', epoch=authEpoch;
+    const prior=bind ? loadCred()?.userId : null;
+    // 通常の起動では元の所属の読み取り1回だけ。認証サーバーの確認は画面を開いた時に行う。
+    const before=bind ? await readMembership(true) : null;
+    if(bind && before) authSubject=before.subject;
     const request = sb.rpc(fn, args || {});
     const r = await (signal && request.abortSignal ? request.abortSignal(signal) : request);
     if (r.error) throw r.error;
+    if (bind) {
+      const uid=r.data?.user_id;
+      let anchor=before;
+      if(!prior && before && !before.owner && r.data?.created===true) {
+        anchor=await readMembership(true); // 新規作成直後だけ、作られた所属を確認
+      }
+      transferBinding=uid && (!prior || prior===uid) && anchor?.owner &&
+        anchor.subject===before.subject && epoch===authEpoch &&
+        (!r.data.created || !prior) ? {...anchor,uid} : null;
+    }
     return r.data;
   }
   // サーバーへの記録（つながっていないときは、つながるまで待つ）
@@ -4184,25 +4255,107 @@ window.JAPANESE_ONLY = true;
     if (firstOpen() || !$('famJoin').classList.contains('hidden')) { welcomeTimer = setTimeout(showWelcome, 1500); return; }   // ほかの確認が出ているあいだは待つ
     if (scene === 'start' || scene === 'select' || scene === 'tutor' || scene === 'hug' || (typeof storyOpen === 'function' && storyOpen())) { welcomeTimer = setTimeout(showWelcome, 1500); return; }
     try { localStorage.setItem('antipode-secret-shown', '1'); } catch (_) {}   // 大きな「アカウントができました」は出さない。呼び名だけ聞く（あいことばは、あとで⚙から）
-    passDotSync();
+    passDotSync(); passRemindMaybe('welcome');
   }
-  // あいことばを、まだ見ていない人：⚙ に点をつける。はじめてハグしたあとか、3日目に一度だけ「あいことばを残しておこう」と知らせる
-  const passViewed = () => { try { return !!localStorage.getItem('antipode-pass-viewed'); } catch (_) { return true; } };
-  function passDotSync() { const c = loadCred(), on = !!(acctReady && c && c.pass && !passViewed()); $('acctDot').classList.toggle('hidden', !on); $('acctLoginDot').classList.toggle('hidden', !on); }
-  function passSeen() { try { localStorage.setItem('antipode-pass-viewed', '1'); } catch (_) {} passDotSync(); }
+  let keepPending = false, keepOffered = false, keepOwner = null, interruptedKeep=null;
+  const keepKey = () => 'antipode-kept-' + tag(myId, 'reminder');
+  const currentCred = () => {
+    const c = loadCred();
+    return acctReady && c?.userId === myId && c.pass ? c : null;
+  };
+  function kept() { try { return localStorage.getItem(keepKey()) === 'yes'; } catch { return false; } }
+  function passDotSync() {
+    const on = !!currentCred() && !kept();
+    for (const id of ['acctDot','acctLoginDot','keepSaved']) $(id).classList.toggle('hidden', !on);
+  }
   function passRemindMaybe(why) {
+    if (!currentCred() || kept() || keepOffered) return;
     try {
-      if (passViewed() || localStorage.getItem('antipode-pass-reminded')) return;
-      const c = loadCred(); if (!acctReady || !c || !c.pass) return;
+      if (localStorage.getItem(keepKey())) return;
       if (why === 'day') {
-        let since = +localStorage.getItem('antipode-acct-since') || 0;
+        const since = Number(localStorage.getItem('antipode-acct-since'));
         if (!since) { localStorage.setItem('antipode-acct-since', String(Date.now())); return; }
-        if (Date.now() - since < 2 * 86400000) return;   // 3日目から
+        if (Date.now() - since < 2 * 86400000) return;
       }
-      localStorage.setItem('antipode-pass-reminded', '1');
-    } catch (_) { return; }
-    setTimeout(() => { $('passRemind').classList.remove('hidden'); }, why === 'hug' ? 1500 : 800);
+      if (why !== 'welcome' && localStorage.getItem('antipode-pass-reminded')) return;
+    } catch { return; }
+    keepPending = true;
+    setTimeout(offerKeep, 1300);
   }
+  function offerKeep() {
+    if (!keepPending || keepOffered || !currentCred() || document.hidden || scene !== 'room') return;
+    if (['linkAsk','recordModal','locAsk','travelModal','inviteModal','echoAsk','tutDone','delAsk','newAsk','pwPrompt']
+        .some(id => $(id) && !$(id).classList.contains('hidden')) ||
+        firstOpen() || storyOpen() || document.querySelector('dialog[open], #tutAsk:not(.hidden), #nickAsk:not(.hidden), #acctModal:not(.hidden), #famJoin:not(.hidden), #famModal:not(.hidden), #passRemind:not(.hidden), #stampModal:not(.hidden)')) {
+      setTimeout(offerKeep, 1600); return;
+    }
+    try {
+      if (localStorage.getItem(keepKey())) return;
+    } catch { return; }
+    keepOffered = true; keepPending = false;
+    keepOwner = myId;
+    $('keepHelp').classList.add('hidden');
+    $('keepAsk').classList.remove('hidden');
+    $('passRemindGo').classList.remove('hidden');
+    $('passRemind').classList.remove('hidden');
+    $('passRemindGo').focus();
+  }
+  function showKeep() {
+    if (!acctReady || loadCred()?.userId!==myId) return;
+    keepOwner = myId; keepOffered = true; keepPending=false; interruptedKeep=null;
+    acctLoginView(false);
+    $('acctModal').classList.add('hidden');
+    for (const id of ['keepAsk','passRemindGo']) $(id).classList.add('hidden');
+    $('keepError').textContent = '';
+    $('keepExtras').open=false;
+    $('keepHelp').classList.remove('hidden');
+    $('passRemind').classList.remove('hidden');
+    passDotSync(); $('keepMenu').focus({preventScroll:true});
+  }
+  function confirmKept() {
+    if (!showingTransfer() || !currentCred()) return;
+    try { localStorage.setItem(keepKey(), 'yes'); } catch {}
+    if (!kept()) {
+      const msg = '確認の印を保存できませんでした。';
+      $('keepError').textContent = msg; toast(msg); return;
+    }
+    passDotSync(); $('passRemind').classList.add('hidden');
+  }
+  addEventListener('storage', e => {
+    if (e.key === null || /antipode-(account|id|imported)$/.test(e.key)) {
+      authEpoch++; transferBinding=null;
+      keepPending=false; interruptedKeep=null;
+      acctLoginView(false); $('passRemind').classList.add('hidden'); passDotSync();
+    }
+  });
+  // 非同期で招待などが割り込んだら案内を退避し、他の入力を優先。
+  function resumeKeep() {
+    if(!interruptedKeep || document.hidden || scene!=='room' || firstOpen() || storyOpen() ||
+        document.querySelector('dialog[open]') || blockers.some(el=>!el.classList.contains('hidden'))) return;
+    const owner=interruptedKeep;
+    interruptedKeep=null;
+    if(owner!==myId || loadCred()?.userId!==owner || !acctReady || kept()) return;
+    $('passRemind').classList.remove('hidden');
+    ($('keepHelp').classList.contains('hidden') ? $('passRemindGo') : $('keepMenu')).focus({preventScroll:true});
+  }
+  const interrupt = new MutationObserver(() => {
+    if (!$('passRemind').classList.contains('hidden') &&
+        (document.querySelector('dialog[open]') || blockers.some(el=>!el.classList.contains('hidden')))) {
+      interruptedKeep=keepOwner;
+      $('passRemind').classList.add('hidden');
+    }
+    resumeKeep();
+  });
+  const blockers=['linkAsk','recordModal','locAsk','travelModal','inviteModal','echoAsk','tutDone',
+    'delAsk','newAsk','nickAsk','famJoin','famModal','stampModal','tutAsk','acctModal','pwPrompt','firstAsk','firstLink','story'].map($).filter(Boolean);
+  interrupt.observe($('scene-room'),{attributes:true,attributeFilter:['class']});
+  for(const el of blockers) interrupt.observe(el,{attributes:true,attributeFilter:['class']});
+  interrupt.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+  $('keepSaved').onclick = confirmKept;
+  $('keepMenu').onclick = () => { $('passRemind').classList.add('hidden'); openAcct(false); };
+  $('keepOpen').onclick = $('passRemindGo').onclick = showKeep;
+  $('prepareSave').onclick = () => { const c = currentCred(); if (c && showingTransfer()) buildPwForm(c); };
+  addEventListener('storage', e => { if (e.key?.endsWith(keepKey())) passDotSync(); });
 
   // ----- アカウントの画面 -----
   function renderAcct() {
@@ -4211,24 +4364,39 @@ window.JAPANESE_ONLY = true;
     $('acctOffline').classList.toggle('hidden', acctReady);
     if (document.activeElement !== $('acctNick')) $('acctNick').value = myNick;
     $('acctLinkBox').classList.toggle('hidden', !acctReady);
-    $('recWhere').textContent = acctReady ? tr('記録はユーザーID {0} に保存されています', c ? c.userId : '') : '記録はこのスマホの中にだけ残ります';
-    if (!acctReady || !c) return;
-    $('acctId').textContent = c.userId;
-    buildPwForm(c);
-    $('pwHelpSite').textContent = location.host; $('pwHelpId').textContent = c.userId;
-    $('pwHelp').classList.toggle('hidden', !(IS_IOS && c.pass));
-    const w = $('acctWords');
-    if (c.pass) w.innerHTML = c.pass.split(/[・\s]+/).map(x => `<span>${x}</span>`).join('');
-    else w.innerHTML = '<span style="color:#f3e6cf;text-shadow:none">この端末では表示できません</span>';
-    $('acctReveal').classList.toggle('hidden', !c.pass);
-    $('acctCopy').disabled = $('acctQrBtn').disabled = !c.pass;
+    $('recWhere').textContent = acctReady ? 'お部屋の記録' : 'いまは保存先を確認できません';
+    passDotSync();
+  }
+  let transferGeneration = 0, verified=false, resumeStep=null;
+  const transferOpen=()=>!$('acctModal').classList.contains('hidden') && !$('acctLogin').classList.contains('hidden');
+  const sheet=()=>$('acctModal').querySelector('.sheet');
+  const validLocal=()=>{
+    try {
+      const id=localStorage.getItem('antipode-id');
+      return acctReady && transferBinding?.uid===myId && id===myId && loadCred()?.userId===myId;
+    } catch { return false; }
+  };
+  function showingTransfer() {
+    return verified && !document.hidden && validLocal() && keepOwner === myId && !$('acctModal').classList.contains('hidden') &&
+      !$('acctLogin').classList.contains('hidden') && !!currentCred();
+  }
+  function clearTransfer(temporary=false) {
+    verified=false;
+    transferGeneration++;
+    if(!temporary) { $('pwHelp').open=false; resumeStep=null; }
+    $('passSection').classList.add('hidden');
+    $('qrSection').classList.add('hidden');
+    $('transferRetry').classList.add('hidden');
+    $('transferNote').textContent='';
+    $('qrShow').classList.remove('hidden');
+    for (const id of ['acctWords','acctId','pwHelpId','pwWrap','acctQrImg']) $(id).replaceChildren();
+    $('acctWords').classList.add('masked');
+    $('acctReveal').textContent = '見る';
   }
   function openAcct(welcome) {
     renderAcct();
     $('acctTitle').textContent = 'メニュー';
     $('acctLead').textContent = '';
-    $('acctWords').classList.add('masked');
-    $('acctReveal').textContent = '見る';
     acctLoginView(false);
     $('acctDanger').open = false;
     $('linkErr').textContent = '';
@@ -4237,32 +4405,106 @@ window.JAPANESE_ONLY = true;
   $('acctBtn').addEventListener('click', () => openAcct(false));
   // 「ほかの端末で入るとき」：QRコードをいちばん上に。ユーザーIDとあいことばは、カメラが使えないとき用
   function acctLoginView(on) {
+    clearTransfer();
+
     $('acctModal').classList.toggle('loginView', on);
     $('acctLogin').classList.toggle('hidden', !on);
     $('acctLoginBack').classList.toggle('hidden', !on);
     $('acctTitle').textContent = on ? 'ほかの端末で入るとき' : 'メニュー';
-    if (!on) { $('acctWords').classList.add('masked'); $('acctReveal').textContent = '見る'; return; }
-    const c = loadCred();
-    if (c && c.pass) drawQr($('acctQrImg'), location.origin + location.pathname + '#link=' + encodeURIComponent(c.userId + '~' + c.pass));   // # のうしろはサーバーに送られない
-    $('acctModal').querySelector('.sheet').scrollTop = 0;
+    if (!on) return;
+    keepOwner = myId;
+    sheet().scrollTop=0;
+    void checkTransfer();
   }
+  async function confirmBinding(binding) {
+    if(!binding || !validLocal() || binding!==transferBinding) return false;
+    const now=await readMembership();
+    return !!now && binding===transferBinding && validLocal() &&
+      now.subject===binding.subject && now.owner===binding.owner;
+  }
+  async function checkTransfer() {
+    clearTransfer(true);
+    const version=transferGeneration, binding=transferBinding;
+    $('transferNote').textContent='お部屋を確かめています…';
+    const ok=await confirmBinding(binding);
+    if(version!==transferGeneration || !transferOpen() || document.hidden) return;
+    if(!ok) {
+      $('transferNote').textContent=binding
+        ? 'お部屋を確認できません。通信とログインの状態を確かめてね。'
+        : 'お部屋を確認できませんでした。\nこの端末のデータは消さずに、そのままにしておいてね。';
+      $('transferRetry').classList.toggle('hidden',!binding);
+      return;
+    }
+    verified=true;
+    $('acctId').textContent=myId;
+    const hasPass=!!currentCred();
+    $('transferNote').textContent=hasPass?'':'この端末にはあいことばがありません。以前の控えや、ほかの端末を確かめてね。';
+    for(const id of ['qrSection','passSection']) $(id).classList.toggle('hidden',!hasPass);
+    if(hasPass) {
+      $('pwHelpId').textContent=myId;
+      $('pwHelpSite').textContent=location.host;
+      $('pwHelp').classList.toggle('hidden',!IS_IOS);
+      passDotSync();
+      if(resumeStep) {
+        $('pwHelp').open=resumeStep.details;
+        sheet().scrollTop=resumeStep.top;
+        if(resumeStep.details) $('pwHelp').scrollIntoView({block:'nearest'});
+      }
+    }
+    resumeStep=null;
+  }
+  $('transferRetry').onclick=checkTransfer;
+  $('qrShow').onclick=async()=>{
+    if(!showingTransfer())return;
+    const version=transferGeneration;
+    $('qrShow').classList.add('hidden');
+    const box=document.createElement('div');
+    const c=currentCred();
+    await drawQr(box,location.origin+location.pathname+'#link='+encodeURIComponent(c.userId+'~'+c.pass));
+    if(version!==transferGeneration || !showingTransfer())return;
+    if(!box.childElementCount){ $('qrShow').classList.remove('hidden'); toast('QRコードを表示できませんでした');return; }
+    $('acctQrImg').replaceChildren(box);
+  };
   $('acctLoginOpen').addEventListener('click', () => acctLoginView(true));
   $('acctLoginBack').addEventListener('click', () => acctLoginView(false));
-  $('passRemindGo').addEventListener('click', () => {
-    $('passRemind').classList.add('hidden'); openAcct(false); acctLoginView(true);
-    $('acctWords').classList.remove('masked'); $('acctReveal').textContent = 'かくす'; passSeen();
-    setTimeout(() => $('acctWords').scrollIntoView({ block: 'center', behavior: 'smooth' }), 50);
+  $('passRemindLater').onclick = () => {
+    if ($('passRemind').classList.contains('hidden')) return;
+    if(keepOwner===myId && currentCred()) {
+      try { if(!kept()) localStorage.setItem(keepKey(),'later'); } catch {}
+    }
+    $('passRemind').classList.add('hidden'); $('acctBtn').focus();
+  };
+  $('acctClose').onclick = () => { acctLoginView(false); $('acctModal').classList.add('hidden'); };
+  document.addEventListener('visibilitychange', () => {
+    if(!transferOpen()){ if(!document.hidden){resumeKeep();offerKeep();}return; }
+    if(document.hidden){
+      if(verified)resumeStep={top:sheet().scrollTop,details:$('pwHelp').open};
+      clearTransfer(true);
+    } else void checkTransfer();
   });
-  $('passRemindLater').addEventListener('click', () => $('passRemind').classList.add('hidden'));
-  $('acctClose').addEventListener('click', () => { $('acctModal').classList.add('hidden'); $('acctWords').classList.add('masked'); });
-  $('acctReveal').addEventListener('click', () => {
-    const m = $('acctWords').classList.toggle('masked');
-    $('acctReveal').textContent = m ? '見る' : 'かくす';
-    if (!m) passSeen();
+  sb.auth.onAuthStateChange?.((event,s)=>{
+    const subject=s?.user?.id;
+    if(event==='SIGNED_OUT' || (authSubject && subject && subject!==authSubject)){
+      authEpoch++;transferBinding=null;
+      if(transferOpen())acctLoginView(false);
+    }
+    authSubject=subject || null;
   });
+  addEventListener('pagehide', () => acctLoginView(false));
+  $('acctReveal').onclick = () => {
+    const w = $('acctWords');
+    if (!showingTransfer()) return;
+    const show = w.classList.contains('masked');
+    w.replaceChildren();
+    if (show) for (const word of currentCred().pass.split(/[・\s]+/)) {
+      const item = document.createElement('span'); item.textContent = word; w.append(item);
+    }
+    w.classList.toggle('masked', !show);
+    $('acctReveal').textContent = show ? 'かくす' : '見る';
+  };
   $('acctCopy').addEventListener('click', async () => {
-    const c = loadCred(); if (!c || !c.pass) return;
-    try { await navigator.clipboard.writeText(tr('Antipode\nユーザーID：{0}\nあいことば：{1}', c.userId, c.pass)); toast('コピーしました。メモに貼っておいてね'); passSeen(); }
+    const c = currentCred(); if (!c || !showingTransfer()) return;
+    try { await navigator.clipboard.writeText(tr('Antipode\nユーザーID：{0}\nあいことば：{1}', c.userId, c.pass)); toast('コピーしました。メモに貼っておいてね'); passDotSync(); }
     catch (_) { toast('コピーできませんでした。スクショで残してね'); }
   });
   // パスワード管理（iPhoneの「パスワード」やGoogleパスワードマネージャー）に保存してもらう
@@ -4276,7 +4518,8 @@ window.JAPANESE_ONLY = true;
     if (!c.pass) return;
     $('pwUser').value = c.userId; $('pwPass').value = c.pass;
     $('pwForm').addEventListener('submit', async e => {
-      passSeen();
+      if (!showingTransfer() || currentCred()?.pass !== c.pass) { e.preventDefault(); return; }
+      const generation = transferGeneration;
       if (window.PasswordCredential && navigator.credentials) {   // Android（Chrome）など
         e.preventDefault();
         try { await navigator.credentials.store(new PasswordCredential({ id: c.userId, password: c.pass, name: 'Antipode' })); toast('保存の確認が出たら「保存」を押してね'); return; }
@@ -4284,10 +4527,11 @@ window.JAPANESE_ONLY = true;
       }
       // Safari：送ったあとフォームを消すと、保存するか聞いてくる
       setTimeout(() => {
+        if (generation !== transferGeneration || !showingTransfer()) return;
         $('pwWrap').innerHTML = '';
         toast('保存の確認が出たら「保存」を押してね。出ないときは下の手順で', 4000);
         if (IS_IOS) $('pwHelp').open = true;
-        setTimeout(() => buildPwForm(loadCred() || c), 1500);
+        // 保存の準備は、本人が選んだときだけ行う。
       }, 300);
     });
   }
@@ -4303,22 +4547,36 @@ window.JAPANESE_ONLY = true;
     });
     return qrLib;
   }
-  $('acctQrBtn').addEventListener('click', async () => {
-    const box = $('acctQr');
-    if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
-    const c = loadCred(); if (!c || !c.pass) return;
-    try {
-      const qrcode = await loadQrLib();
-      // # のうしろはサーバーに送られないので、あいことばがどこにも記録されない
-      const url = location.origin + location.pathname + '#link=' + encodeURIComponent(c.userId + '~' + c.pass);
-      const q = qrcode(0, 'M'); q.addData(url); q.make();
-      $('acctQrImg').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-      box.classList.remove('hidden');
-    } catch (_) { toast('QRコードを作れませんでした。電波を確認してね'); }
-  });
-
   // ----- アカウントを消す -----
+  // 確認画面を開いたときの対象を固定する。応答不明時はこのページから再要求しない。
+  let deleteIntent=null, deleting=false, deletionUnknown=false;
+  async function waitForDeleteStep(work) {
+    let timer;
+    try {
+      return await Promise.race([work,new Promise((_,reject)=>{
+        timer=setTimeout(()=>reject(Error('timeout')),15000);
+      })]);
+    } finally { clearTimeout(timer); }
+  }
+  function deletionMessage(sent) {
+    deletionUnknown=sent;
+    $('delTitle').textContent=sent ? '削除の結果を確認できませんでした。' : '削除の前に、お部屋を確認できませんでした';
+    $('delList').replaceChildren();
+    if(sent) $('acctDelete').textContent='削除についての案内を見る';
+    $('delErr').textContent=sent
+      ? 'もう一度消す操作はせず、この端末のデータはそのままにしておいてね。'
+      : '削除の依頼は送っていません。';
+    $('delGo').disabled=true;
+    $('delGo').classList.add('hidden');
+    $('delNo').textContent='閉じる';
+    $('delNo').disabled=false;
+  }
   $('acctDelete').addEventListener('click', () => {
+    if(deleting) return;
+    if(deletionUnknown){ $('delAsk').classList.remove('hidden'); return; }
+    deleteIntent={target:myId,binding:transferBinding,ready:acctReady,epoch:authEpoch,mark:keepKey()};
+    $('delGo').classList.remove('hidden');
+    $('delNo').textContent='やめる';
     $('delTitle').textContent = acctReady ? 'アカウントを消しますか？' : 'この端末の記録を消しますか？';
     $('acctDelete').textContent = acctReady ? 'アカウントを消す' : 'この端末の記録を消す';
     $('delList').innerHTML = acctReady
@@ -4328,16 +4586,39 @@ window.JAPANESE_ONLY = true;
     $('delGo').disabled = false; $('delGo').parentElement.classList.remove('hidden');
     $('delAsk').classList.remove('hidden');
   });
-  $('delNo').addEventListener('click', () => $('delAsk').classList.add('hidden'));
+  $('delNo').addEventListener('click', () => {
+    if(!deleting){deleteIntent=null; $('delAsk').classList.add('hidden');}
+  });
   $('delGo').addEventListener('click', async () => {
-    $('delGo').disabled = true; $('delErr').textContent = '…';
-    if (acctReady) {
-      let rooms = []; try { rooms = await rpc('my_families'); } catch (_) {}   // 家族の部屋の人たちが、すぐ新しい鍵へ移れるように
-      try { await famWithNotice(rooms || [], () => rpc('delete_my_account')); }
-      catch (_) { $('delErr').textContent = '消せませんでした。電波を確認して、もう一度ためしてね'; $('delGo').disabled = false; return; }
-      await sb.auth.signOut().catch(() => {});
+    if(deleting || deletionUnknown || !deleteIntent) return;
+    const {target,binding,ready,epoch,mark}=deleteIntent;
+    deleteIntent=null;
+    const matches=()=>target===myId && ready===acctReady && epoch===authEpoch &&
+      binding===transferBinding && validLocal();
+    deleting=true;
+    $('delGo').disabled=true; $('delNo').disabled=true; $('delErr').textContent='…';
+    let sent=false;
+    try {
+      if(ready) {
+        if(!matches() || !await confirmBinding(binding) || !matches()) throw Error();
+        const rooms=await waitForDeleteStep(rpc('my_families'));
+        const deleted=await famWithNotice(rooms || [], async()=>{
+          if(!matches() || !await confirmBinding(binding) || !matches()) throw Error();
+          sent=true;
+          return waitForDeleteStep(rpc('delete_my_account'));
+        });
+        if(deleted!==true || !matches()) throw Error();
+        // サインアウト待ちの間に別タブで保存先が変わったら片づけない。
+        await waitForDeleteStep(sb.auth.signOut().catch(() => {}));
+        if(target!==myId || loadCred()?.userId!==target || localStorage.getItem('antipode-id')!==target) throw Error();
+        localStorage.removeItem(mark);
+      } else if(acctReady || target!==myId || epoch!==authEpoch || loadCred() ||
+          localStorage.getItem('antipode-id')!==target) throw Error();
+      clearLocalAccount();
+    } catch {
+      deleting=false;
+      deletionMessage(sent); return;
     }
-    clearLocalAccount();
     $('delErr').textContent = '';
     $('delTitle').textContent = '消しました';
     $('delList').innerHTML = '<li>まっさらな状態から、もう一度はじまります</li>';
@@ -4651,7 +4932,8 @@ window.JAPANESE_ONLY = true;
   setInterval(() => {
     if (myNick || !acctReady || scene !== 'room' || localStorage.getItem('antipode-nick-asked')) return;
     if (!localStorage.getItem('antipode-secret-shown')) return;   // 初回の案内の準備が済むまで待つ
-    if (document.querySelector('#acctModal:not(.hidden), #famJoin:not(.hidden), #famModal:not(.hidden), #story:not(.hidden), #firstAsk:not(.hidden), #firstLink:not(.hidden), #linkAsk:not(.hidden), #inviteModal:not(.hidden), #recModal:not(.hidden)')) return;
+    if (document.querySelector('#passRemind:not(.hidden), dialog[open]') ||
+        blockers.some(el=>!el.classList.contains('hidden'))) return;
     try { localStorage.setItem('antipode-nick-asked', '1'); } catch (_) {}
     $('nickAskInput').value = ''; $('nickAskErr').textContent = '';
     $('nickAsk').classList.remove('hidden');
@@ -4708,6 +4990,7 @@ window.JAPANESE_ONLY = true;
 
   hatsumode = window.mountHatsumode?.({
     animal: () => myAnimal, owner: () => tag(myId, 'ema'), bell: starTick,
+    onGift: () => passRemindMaybe('gift'),
     rpc, reconnectAccount, testMode: ENV.name === 'test',
     account: () => acctReady && loadCred()?.userId === myId ? myId : null,
     preview: ENV.name === 'test' && params.get('hatsumode') === '2027'

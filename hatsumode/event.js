@@ -1,6 +1,6 @@
 'use strict';
 // 初詣の入口・参拝先・記録・共有。準備中に閉じた画面へ遅れて戻らないようにする。
-window.mountHatsumode = function ({ animal, owner, bell, preview, account, reconnectAccount, rpc, testMode }) {
+window.mountHatsumode = function ({ animal, owner, onGift, bell, preview, account, reconnectAccount, rpc, testMode }) {
   const h = window.Hatsumode, art = window.HatsumodeArt;
   if (!h || !art || !window.createHatsumodeVisit || !window.HTMLDialogElement) return;
   const visit = window.createHatsumodeVisit({ bell });
@@ -204,6 +204,7 @@ window.mountHatsumode = function ({ animal, owner, bell, preview, account, recon
           '端末に記録できませんでした。画像を保存してね。');
       }
       if (!result) return home();
+      if (!result.repeat && !preview) onGift?.();
       showEma(result.entry,list,result.repeat ? '今年の絵馬をもう一度。' : 'お参りの記念に、絵馬が届きました。',sync?.run(preview));
     },error => detail(p,error));
   }

@@ -38,7 +38,7 @@ window.JAPANESE_ONLY = true;
 <title>Antipode</title>
 <link rel="icon" type="image/png" href="icon_tanuki.png" id="favIcon">
 <link rel="apple-touch-icon" href="icon_tanuki.png" id="touchIcon">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 <link rel="stylesheet" href="hatsumode/event.css?v=6">
 <link rel="stylesheet" id="travelStyle" href="travel/guide.css?v=10">
 </head>
@@ -219,17 +219,16 @@ window.JAPANESE_ONLY = true;
 <!-- ヒントと実際の引き継ぎ情報を分ける -->
 <div id="passRemind" class="hidden" role="dialog" aria-labelledby="keepTitle">
   <div class="sheet asheet">
-    <p class="sheetTitle" id="keepTitle">今日の思い出を、これからも。</p>
-    <p class="sub" id="keepAsk">お部屋に戻るための情報を控えたかな？</p>
-    <button id="passRemindGo">控え方を見る</button>
-    <div id="keepHelp" class="hidden">
-      <p>「ほかの端末で入るとき」で、ユーザーIDとあいことばの両方を、自分だけが見られる場所に控えてね。</p>
-      <p>控えも使える端末もなくすと、お部屋に戻れなくなることがあります。</p>
-      <p>ホーム画面に追加する前にも控えてね。もう一度「おかえり」が必要なことがあります。</p>
+    <p class="sheetTitle" id="keepTitle" tabindex="-1">今日の思い出を、これからも。</p>
+    <div id="keepHelp">
+      <p><span>スマホをなくしたり、</span><span>ブラウザのデータが</span><span>消えたりすると、</span><span>今のお部屋に戻れなくなる</span><span>ことがあります。</span></p>
+      <p><span>大切な思い出を守るために、</span><br><strong>ユーザーIDとあいことば</strong>の両方を、<br><span>自分だけが見られる場所に</span><span>控えてね。</span></p>
+      <p class="keepHome"><span>ホーム画面に追加する前にも</span><span>控えてね。</span><br>もう一度<span><span class="keepWord">「おかえり」</span>が必要なことがあります。</span></p>
       <details id="keepExtras"><summary>端末を共有する・譲るとき</summary>
         <p>共用の端末では、ほかの人もお部屋を開けることがあります。あいことばやQRは見せないでね。</p>
         <p>譲る前に、新しい端末でお部屋と記録を確かめてね。</p>
       </details>
+      <p class="keepRoute"><span>メニューの</span><span>「ほかの端末で入るとき」</span><span>で確認できるよ。</span></p>
       <button id="keepMenu">メニューを開く</button>
 
       <p id="keepError" role="status"></p>
@@ -4294,23 +4293,22 @@ window.JAPANESE_ONLY = true;
     } catch { return; }
     keepOffered = true; keepPending = false;
     keepOwner = myId;
-    $('keepHelp').classList.add('hidden');
-    $('keepAsk').classList.remove('hidden');
-    $('passRemindGo').classList.remove('hidden');
+    openKeepGuide();
+  }
+  function openKeepGuide() {
+    $('keepError').textContent = '';
+    $('keepExtras').open = false;
     $('passRemind').classList.remove('hidden');
-    $('passRemindGo').focus();
+    $('keepTitle').parentElement.scrollTop = 0;
+    $('keepTitle').focus({preventScroll:true});
   }
   function showKeep() {
     if (!acctReady || loadCred()?.userId!==myId) return;
     keepOwner = myId; keepOffered = true; keepPending=false; interruptedKeep=null;
     acctLoginView(false);
     $('acctModal').classList.add('hidden');
-    for (const id of ['keepAsk','passRemindGo']) $(id).classList.add('hidden');
-    $('keepError').textContent = '';
-    $('keepExtras').open=false;
-    $('keepHelp').classList.remove('hidden');
-    $('passRemind').classList.remove('hidden');
-    passDotSync(); $('keepMenu').focus({preventScroll:true});
+    passDotSync();
+    openKeepGuide();
   }
   function confirmKept() {
     if (!showingTransfer() || !currentCred()) return;
@@ -4336,7 +4334,7 @@ window.JAPANESE_ONLY = true;
     interruptedKeep=null;
     if(owner!==myId || loadCred()?.userId!==owner || !acctReady || kept()) return;
     $('passRemind').classList.remove('hidden');
-    ($('keepHelp').classList.contains('hidden') ? $('passRemindGo') : $('keepMenu')).focus({preventScroll:true});
+    $('keepTitle').focus({preventScroll:true});
   }
   const interrupt = new MutationObserver(() => {
     if (!$('passRemind').classList.contains('hidden') &&
@@ -4353,7 +4351,7 @@ window.JAPANESE_ONLY = true;
   interrupt.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
   $('keepSaved').onclick = confirmKept;
   $('keepMenu').onclick = () => { $('passRemind').classList.add('hidden'); openAcct(false); };
-  $('keepOpen').onclick = $('passRemindGo').onclick = showKeep;
+  $('keepOpen').onclick = showKeep;
   $('prepareSave').onclick = () => { const c = currentCred(); if (c && showingTransfer()) buildPwForm(c); };
   addEventListener('storage', e => { if (e.key?.endsWith(keepKey())) passDotSync(); });
 

@@ -947,7 +947,19 @@
   @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translateX(-50%); } }
   #info { opacity: .7; font-variant-numeric: tabular-nums; min-height: 1.4em; }
 
-  #keepHelp { display:grid; gap:12px; max-width:26em; }
+  #passRemind .sheet > * { flex:none; }
+  @media (max-height:620px) {
+    #passRemind .asheet, #passRemind #keepHelp { gap:9px; }
+  }
+  #keepTitle { font-size:17px; color:#ffdc9a; outline:none; }
+  #keepHelp { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
+  #keepHelp p span, #keepHelp strong { display:inline-block; max-width:100%; }
+  #keepHelp strong { color:#ffdc9a; }
+  #keepHelp .keepWord { white-space:nowrap; }
+  #keepHelp .keepHome { font-size:13px; color:#e0d2c0; }
+  #keepHelp .keepRoute { font-size:13px; text-align:center; }
+  #keepExtras { font-size:14px; line-height:1.6; }
+  #keepExtras[open] p { margin-top:8px; }
   #keepHelp p { margin:0; font-size:14px; line-height:1.65; text-align:left; }
   #keepError:empty { display:none; }
   #passRemind .sheet { max-height:90dvh; overflow:auto; }
